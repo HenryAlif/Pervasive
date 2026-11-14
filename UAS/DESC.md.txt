@@ -1,0 +1,230 @@
+ LAPORAN AKHIR PERANCANGAN SISTEM
+ Intelligent Industrial Equipment Health & Process Monitoring System
+Mata Kuliah: Pervasive / Ubiquitous Computing  
+Objek Mesin: Industrial Centrifugal Pump (Pompa Industri Sentrifugal)  
+Tema: Design and Development of an Intelligent Industrial Equipment Monitoring System Using Pervasive Computing  
+
+ TAHAP 1: Problem Identification & Requirement Analysis
+ 1.1 Problem Statement
+Pompa sentrifugal industri merupakan komponen vital dalam sirkulasi fluida proses dan sistem pendingin di berbagai fasilitas manufaktur. Kerusakan mendadak pada unit pompa dapat mengakibatkan downtime lini produksi dengan kerugian finansial yang signifikan. Praktik pemeliharaan konvensional yang mengandalkan inspeksi manual berkala (berbasis shift atau harian) memiliki kelemahan mendasar: lambat mendeteksi anomali sesaat sebelum kerusakan struktural permanen terjadi. Tiga risiko kegagalan utama yang sering terjadi meliputi:
+1. Overheating: Peningkatan temperatur berlebih pada bearing house atau casing akibat hilangnya lubrikasi atau friksi mekanikal, yang berisiko merusak mechanical seal.
+2. Abnormal Vibration: Amplitudo getaran di luar batas normal akibat misalignment poros, unbalance impeller, atau degradasi bearing.
+3. Dry-Running: Pompa beroperasi tanpa adanya fluida alir, memicu lonjakan panas gesek instan dan kavitasi parah yang dapat menghancurkan komponen internal impeller dalam hitungan menit.
+
+Oleh karena itu, diperlukan sistem monitoring cerdas berbasis Pervasive Computing dan Industrial IoT (IIoT) yang mampu mengakuisisi parameter fisik secara kontinu, sadar akan status konektivitas, memicu alarm proaktif, dan dapat diakses dari berbagai perangkat secara ubiquitous.
+
+ 1.2 Analisis Stakeholder
+1. Plant Operator: Bertanggung jawab memantau operasional harian, merespons alarm darurat, dan melakukan konfirmasi penerimaan alarm (acknowledgement).
+2. Maintenance / Reliability Engineer: Bertanggung jawab menganalisis tren historis telemetri, mengevaluasi degradasi performa mesin jangka panjang, dan mengonfigurasi batas ambang (threshold tuning).
+3. Management Level : Bertanggung jawab untuk mengetahui rekam historis atas kondisi yang terjadi di lapangan, berfokus untuk data yang sudah di interpretasikan sebagai charts.
+
+ 1.3 Daftar Parameter dan Threshold Matrix
+
+| Parameter | Sumber Data | Satuan | Rentang Normal | Warning Threshold | Critical Threshold | Justifikasi Teknis |
+|---|---|---|---|---|---|---|
+| Casing / Bearing Temperature (T) | Sensor Fisik | ∘C | 25.0 - 55.0 | > 55.0 | > 70.0 | Deteksi panas berlebih akibat kegagalan lubrikasi atau friksi bearing. |
+| Vibration RMS Velocity (V) | Sensor Fisik | mm/s | < 2.8 | 2.8 - 4.5 | > 4.5 | Mengacu standar ISO 10816-3 Kategori Pompa Industri (Zona C = Warning, Zona D = Critical). |
+| Discharge Pressure (P) | Sensor / Sim | \text{bar} | 1.5 - 4.0 | < 1.0 (motor ON) | < 0.3 | Deteksi kavitasi atau penurunan performa hidrolik drastis. |
+| Motor Current (I) | Sensor / Sim | A | 1.0 - 3.5 | > 3.5 (Overload) | > 4.5 atau < 0.5 | Deteksi kondisi lock rotor (beban lebih) atau no-load (indikasi dry-running). |
+
+ 1.4 Aturan Deteksi Kondisi Abnormal (Condition Rules)
+ Rule 1 (Overheating): `IF T > 55.0 THEN WARNING; IF T > 70.0 THEN CRITICAL`
+ Rule 2 (Vibration Anomaly): `IF V_RMS > 2.8 THEN WARNING; IF V_RMS > 4.5 THEN CRITICAL`
+ Rule 3 (Dry-Running Context): `IF I > 0.8 A AND P < 0.3 bar THEN CRITICAL (DRY_RUNNING)`
+
+ 1.5 Kebutuhan Sistem
+1. Functional Requirements (FR):
+    FR-1: Sistem mengakuisisi minimal 3 parameter operasional pompa secara periodik (interval 1 detik).
+    FR-2: Setiap paket data wajib menyertakan stempel waktu ISO 8601 dan identitas unik perangkat.
+    FR-3: Sistem mengklasifikasikan kondisi operasional menjadi tiga status: NORMAL, WARNING, dan CRITICAL.
+    FR-4: Sistem mendeteksi status konektivitas perangkat secara mandiri: ONLINE, OFFLINE, dan HISTORICAL DATA.
+    FR-5: HMI menyediakan 4 tampilan wajib: Overview, Detail Peralatan, Tren Historis, dan Log Alarm. 
+    FR-6: HMI menyediakan fitur interaktif Alarm Acknowledgment bagi operator.
+2. Non-Functional Requirements (NFR):
+    NFR-1 (Latensi): Propagasi data dari pembacaan sensor edge hingga visualisasi di HMI < 5 detik
+    NFR-2 (Ubiquitous Access): HMI responsif dan dapat diakses dari browser PC desktop 1400x800px maupun perangkat bergerak / smartphone <768pc atau intinya web browser relatives, jd gak bingung ngatur scale viewnya.
+    NFR-3 (Reliability): Edge controller melakukan pemulihan koneksi otomatis (auto-reconnect) tanpa intervensi manual ketika jaringan terputus.
+    NFR-4 (Traceability): Seluruh event alarm dan rekaman telemetri tersimpan secara persisten pada basis data.
+
+TAHAP 2: Architecture & Hardware Design
+ 2.1 Arsitektur Sistem End-to-End
+Sistem terbagi ke dalam 5 lapisan (layers):
+1. Sensing Layer: 
+Sensor fisik terpasang langsung pada casing pompa industri.
+2. Edge Computing Layer: HOLD
+Mikrokontroler ESP32 melakukan sampling periodik (1 Hz), komputasi nilai VRMS secara lokal, validasi integritas data, dan enkapsulasi ke dalam format JSON.
+3. Communication Layer: HOLD
+Protokol MQTT over TCP/IP (Wi-Fi) dengan Mosquitto Broker. Menggunakan fitur Last Will and Testament (LWT) untuk pemantauan status ketersediaan edge device.
+4. Backend & Analytics Layer: HOLD
+Node.js API engine yang bertindak sebagai subscriber MQTT, mengevaluasi aturan ambang batas, menyimpan data ke time-series database, dan memancarkan data instan ke frontend via WebSocket.
+5. Application / HMI Layer: 
+Web HMI interaktif multi-perangkat yang menyajikan indikator status, grafik historis, dan panel konfirmasi alarm.
+Web based gua pengen pake react js, backend nya node js gapapa, at least dia web based sehingga mudah untuk di otak atik.
+2.2 Data Flow Diagram (DFD) HOLD
+[Sensor Fisik: DS18B20 & MPU6050]
+        │ (1-Wire & I2C Bus)
+        ▼
+[ESP32 Edge Microcontroller]
+        │
+        ├──> (Kalkulasi Lokal RMS Vibrasi & Konversi Satuan)
+        ├──> (Pemeriksaan Heartbeat Wi-Fi & Buffer Reconnection)
+        │
+        ▼ (MQTT Publish: "iiot/pump01/telemetry", QoS 0)
+[Mosquitto MQTT Broker]
+        │
+        ▼ (MQTT Subscribe: Ingestion Service)
+[Backend / Rules Engine API]
+        ├──> (Penyimpanan ke Basis Data: Telemetri & Alarm Event)
+        ├──> (Evaluasi Threshold: Normal / Warning / Critical)
+        │
+        ▼ (WebSocket Stream & REST API)
+[HMI Client: Desktop & Mobile Web Dashboard]
+```
+
+ 2.3 Skema Topik MQTT dan Format Pesan JSON
+
+ A. Topik Telemetri Reguler
+ Topic: `iiot/pump01/telemetry` (Diterbitkan setiap 1000 ms)
+```json
+{
+  "device_id": "ESP32-PUMP-01",
+  "timestamp": "2026-04-13T08:30:15.120Z",
+  "status": "NORMAL",
+  "metrics": {
+    "temperature": 42.5,
+    "vibration_rms": 1.45,
+    "discharge_pressure": 2.10,
+    "motor_current": 2.35
+  },
+  "data_source": {
+    "temperature": "PHYSICAL_SENSOR",
+    "vibration_rms": "PHYSICAL_SENSOR",
+    "discharge_pressure": "SIMULATED",
+    "motor_current": "SIMULATED"
+  }
+}
+```
+
+ B. Topik Alarm Proaktif
+ Topic: `iiot/pump01/alarm` (Diterbitkan saat terdeteksi anomali)
+```json
+{
+  "alarm_id": "ALM-20260413-001",
+  "device_id": "ESP32-PUMP-01",
+  "timestamp": "2026-04-13T08:31:02.000Z",
+  "rule_triggered": "RULE_OVERHEATING",
+  "severity": "CRITICAL",
+  "parameter": "temperature",
+  "trigger_value": 72.4,
+  "threshold": 70.0,
+  "acknowledged": false,
+  "ack_by": null,
+  "ack_timestamp": null
+}
+```
+
+ C. Topik Status Konektivitas (LWT / Heartbeat)
+ Topic: `iiot/pump01/status`
+ LWT (Koneksi Putus): `{"device_id": "ESP32-PUMP-01", "connectivity": "OFFLINE"}`
+ Birth (Koneksi Pulih): `{"device_id": "ESP32-PUMP-01", "connectivity": "ONLINE"}`
+
+ 2.4 Bill of Materials (BOM) & Wiring Specification HOLD
+
+| Komponen | Model / Spesifikasi | Interface Pin ESP32 | Rentang Ukur | Keterangan |
+|---|---|---|---|---|
+| Edge Controller | ESP32 NodeMCU-32S | Wi-Fi 2.4 GHz | - | Otak komputasi edge |
+| Sensor Suhu | DS18B20 Waterproof | GPIO 4 (1-Wire + Pullup 4.7kΩ) | -55^\circ\text{C} \text{ s/d } +125^\circ\text{C} | Sensor Fisik 1 (Casing) |
+| Sensor Vibrasi | MPU6050 Accelerometer | GPIO 21 (SDA), GPIO 22 (SCL) | \pm 2g / \pm 4g (I2C) | Sensor Fisik 2 (Bearing) |
+| Sensor Tekanan | Pressure Transducer / Sim | GPIO 34 (Analog ADC) | 0 - 10\text{ bar} | Sensor 3 (Pipa Keluar) |
+| Sensor Arus | ACS712 Current / Sim | GPIO 35 (Analog ADC) | 0 - 20\text{ A} | Sensor 4 (Motor Pompa) |
+
+TAHAP 3: HMI / UI-UX Design
+Rancangan Human-Machine Interface dibuat menggunakan Figma dengan pendekatan desain responsif yang melayani kebutuhan operator lapangan dan reliability engineer:
+
+ 3.1 Spesifikasi Empat Halaman Wajib HMI HOLD karena harusnya gua punya UI nya di figma jd lu tinggal kasih tau gua caranya convert itu jadi html css gimana
+1. Halaman 1 — Overview Dashboard:
+    Kartu metrik utama status peralatan (Warna Hijau = Normal, Kuning = Warning, Merah = Critical).
+    Status konektivitas global (`ONLINE` / `OFFLINE`) disertai penanda `STALE DATA` apabila paket data terhenti lebih dari 10 detik.
+    Ringkasan nilai telemetri instan: Suhu, RMS Vibrasi, Tekanan Debit, dan Arus Motor.
+2. Halaman 2 — Equipment Detail:
+    Skema representasi komponen pompa (Motor, Bearing House, Mechanical Seal, Impeller).
+    Indikator radial gauge untuk masing-masing parameter dengan segmentasi warna ambang batas.
+    Label penanda sumber data secara transparan (Physical Sensor vs Simulated).
+3. Halaman 3 — Historical Trends:
+    Grafik deret waktu interaktif multi-variabel.
+    Kontrol pemilih rentang waktu (15 Menit, 1 Jam, 24 Jam, 7 Hari).
+    Garis referensi ambang batas (Threshold Lines) putus-putus berwarna kuning dan merah untuk visualisasi tren degradasi.
+4. Halaman 4 — Alarm / Event Log:
+    Tabel kronologis rekaman anomali: Waktu kejadian, ID Alarm, Parameter pemicu, Nilai terbaca, dan Tingkat Keparahan (Severity).
+    Tombol aksi "Acknowledge" yang dapat diklik operator untuk mencatat bahwa anomali telah ditangani.
+
+---
+
+ TAHAP 4: Coding & System Integration
+Ini perlu di diskusiin dulu karena gua pengen akses via browser, jd nnti kita rapihin programnya biar efisien yak
+
+ 4.1 Struktur Repository GitHub
+```
+industrial-pump-pervasive-monitoring/
+├── README.md                   Petunjuk instalasi, arsitektur, dan konfigurasi
+├── firmware/                   Source code ESP32 (C++ / Arduino framework)
+│   ├── platformio.ini
+│   └── src/main.cpp
+├── backend/                    Service API, MQTT Ingestion & Rules Engine
+│   ├── package.json
+│   ├── server.js
+│   └── rulesEngine.js
+└── frontend/                   HMI Web Application (Responsive)
+    ├── package.json
+    └── src/
+
+4.2 Logika Firmware Edge Device (ESP32)
+ Menginisialisasi koneksi bus I2C (MPU6050) dan 1-Wire (DS18B20).
+ Melakukan sampling getaran pada frekuensi 10 Hz, lalu menghitung nilai RMS percepatan lokal:
+  V_{\text{RMS}} = \sqrt{\frac{1}{N} \sum_{i=1}^{N} (a_{x,i}^2 + a_{y,i}^2 + a_{z,i}^2)}
+ Melakukan enkapsulasi metrik ke dalam dokumen JSON via library `ArduinoJson`.
+ Mengirimkan data telemetri secara periodik setiap 1000 ms via protokol MQTT.
+ Menjalankan fungsi reconnect non-blocking untuk memulihkan koneksi Wi-Fi dan MQTT secara otomatis jika terjadi putus sinyal.
+
+ 4.3 Logika Backend & Rules Engine
+ Mengonsumsi stream MQTT dari broker secara kontinu.
+ Memeriksa keterlambatan kedatangan data: jika waktu penerimaan terakhir melebihi 10 detik, sistem menetapkan status data sebagai `HISTORICAL`.
+ Mengevaluasi kondisi parameter terhadap matriks ambang batas (Rules Engine).
+ Mengalirkan status terkini ke antarmuka web client secara instan melalui protokol WebSocket.
+ Menyediakan endpoint REST API untuk melayani query data historis dan penerimaan perintah acknowledgment alarm.
+
+ TAHAP 5: Condition Monitoring & Alarm Logic
+
+ 5.1 Matriks Aturan Anomali (Alarm Decision Matrix)
+| Rule ID | Kondisi Anomali | Logika Pemicu | Tingkat Severity | Respons Sistem & Tindakan Operator |
+|---|---|---|---|---|
+| R-01 | Bearing Warning | T > 55.0^\circ\text{C} (durasi \ge 3\text{s}) | `WARNING` | Banner kuning pada dashboard, pencatatan event log. Operator menjadwalkan pengecekan lubrikasi. |
+| R-02 | Severe Overheating | T > 70.0^\circ\text{C} (durasi \ge 2\text{s}) | `CRITICAL` | Indikator merah berkedip, alarm audio visual. Operator wajib melakukan acknowledge dan inspeksi darurat. |
+| R-03 | Minor Vibration | V_{\text{RMS}} > 2.8\text{ mm/s} | `WARNING` | Peringatan visual pada grafik vibrasi. Indikasi awal unbalance poros. |
+| R-04 | Severe Vibration | V_{\text{RMS}} > 4.5\text{ mm/s} | `CRITICAL` | Banner darurat pada HMI, pencatatan log kritis. Risiko kegagalan bearing fatal. |
+| R-05 | Dry-Running Anomaly | I > 0.8\text{ A} DAN (P < 0.3\text{ bar}) | `CRITICAL` | Alarm prioritas tertinggi. Peringatan bahaya hilangnya fluida hisap untuk mencegah lelehnya mechanical seal. |
+| R-06 | Communication Loss | Waktu paket terakhir > 10\text{ detik} | `OFFLINE` | HMI menampilkan status koneksi terputus dan menonaktifkan status aktif sementara. |
+
+
+ TAHAP 6: Prototyping, Testing, Validation & Defense
+
+ 6.1 Matriks Rencana Pengujian (Test Plan & Validation)
+
+| ID Uji | Skenario Pengujian | Prosedur Pengujian | Hasil yang Diharapkan |
+|---|---|---|---|
+| TC-01 | Operasi Normal | Sensor membaca T \approx 32^\circ\text{C}, V_{\text{RMS}} \approx 1.2\text{ mm/s}, P \approx 2.0\text{ bar}. | Status HMI berwarna hijau (`NORMAL`), grafik real-time berjalan stabil. |
+| TC-02 | Uji Overheating | Berikan panas buatan pada probe DS18B20 hingga > 55^\circ\text{C} dan > 70^\circ\text{C}. | Status berubah ke `WARNING` lalu `CRITICAL`; alarm tercatat di event log. |
+| TC-03 | Uji Abnormal Vibration | Berikan guncangan mekanik pada sensor MPU6050 hingga V_{\text{RMS}} > 4.5\text{ mm/s}. | Alarm `CRITICAL VIBRATION` muncul instan (\le 1\text{ detik}) pada HMI. |
+| TC-04 | Uji Dry-Running | Kondisi motor ON, turunkan input tekanan debit hingga < 0.3\text{ bar}. | Rule R-05 terpicu: Dashboard memunculkan notifikasi bahaya `DRY-RUNNING`. |
+| TC-05 | Uji Koneksi Putus | Putuskan daya edge device atau nonaktifkan Wi-Fi router. | Dalam \le 10\text{ detik}, HMI menampilkan status `OFFLINE / STALE DATA`. |
+| TC-06 | Uji Pemulihan Jaringan | Aktifkan kembali Wi-Fi router. | ESP32 terhubung kembali secara otomatis; HMI kembali ke status `ONLINE`. |
+| TC-07 | Uji Acknowledgment | Operator menekan tombol "Acknowledge" pada alarm aktif. | Status alarm berubah menjadi `Acknowledged`, nama operator & timestamp tersimpan. |
+| TC-08 | Uji Ubiquitous Access | Buka dashboard bersamaan pada layar Desktop dan Layar Smartphone. | Tampilan menyesuaikan secara responsif; pembaruan data sinkron secara real-time. |
+
+ 6.2 Skenario Video Demonstrasi (Durasi: 5–7 Menit)
+ Menit 0:00 – 1:00: Pengenalan topik, arsitektur hardware (ESP32 + sensor), dan setup pompa industri.
+ Menit 1:00 – 2:30: Demonstrasi aliran data normal dari sensor fisik menuju HMI Overview dan Equipment Detail.
+ Menit 2:30 – 4:00: Simulasi anomali (pemanasan probe suhu / getaran) hingga memicu alarm proaktif, dilanjutkan penekanan tombol Acknowledge.
+ Menit 4:00 – 5:00: Pembuktian halaman Historical Trends yang menampilkan rekaman lonjakan parameter uji.
+ Menit 5:00 – 6:00: Uji Connectivity Awareness (cabut Wi-Fi \rightarrow deteksi offline \rightarrow pasang Wi-Fi \rightarrow auto-reconnect) dan pembuktian akses mobile phone.
+ Menit 6:00 – 7:00: Kesimpulan dan penegasan implementasi 5 prinsip pervasive computing.

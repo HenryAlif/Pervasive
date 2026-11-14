@@ -1,0 +1,358 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  color: #181c21;
+  background: #f7f9ff;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-synthesis: none;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input {
+  outline: none;
+  font-family: inherit;
+}
+
+.login-page {
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #f7f9ff;
+}
+
+.login-card {
+  width: min(100%, 448px);
+  padding: 32px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(112, 144, 176, 0.12);
+}
+
+.login-header {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+}
+
+.brand-mark {
+  display: flex;
+  width: 64px;
+  height: 64px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: #4318ff;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+.brand-mark img {
+  width: 24.042px;
+  height: 24.675px;
+}
+
+.login-header h1 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.login-header p {
+  color: #464557;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #464557;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+}
+
+.input-shell {
+  position: relative;
+  display: flex;
+  height: 48px;
+  align-items: center;
+}
+
+.input-shell input {
+  width: 100%;
+  height: 48px;
+  padding: 0 48px;
+  border: 1px solid #c8c4da;
+  border-radius: 8px;
+  background: #f7f9ff;
+  color: #181c21;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.input-shell input::placeholder {
+  color: #777589;
+  opacity: 1;
+}
+
+.input-shell input:focus {
+  border-color: #4318ff;
+  box-shadow: 0 0 0 3px rgba(67, 24, 255, 0.12);
+}
+
+.field-icon {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.field-icon.lock-icon {
+  width: 16px;
+  height: 21px;
+}
+
+.visibility-button {
+  position: absolute;
+  right: 14px;
+  display: flex;
+  width: 28px;
+  height: 32px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+}
+
+.visibility-button:hover {
+  background: rgba(67, 24, 255, 0.07);
+}
+
+.visibility-button:focus-visible,
+.forgot-button:focus-visible,
+.remember-control:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px rgba(67, 24, 255, 0.16);
+}
+
+.visibility-button img {
+  width: 22px;
+  height: 19.8px;
+}
+
+.form-options {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.remember-control {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 8px;
+  border-radius: 4px;
+  color: #464557;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.remember-control input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.checkbox {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+
+.checkbox img {
+  width: 20px;
+  height: 20px;
+}
+
+.checkbox span {
+  position: absolute;
+  inset: 1px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background: #4318ff;
+  color: #fff;
+  font-family: sans-serif;
+  font-size: 13px;
+}
+
+.checkbox.is-checked span {
+  display: flex;
+}
+
+.forgot-button {
+  cursor: pointer;
+  border-radius: 3px;
+  color: #2f00c8;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+}
+
+.forgot-button:hover {
+  color: #4318ff;
+  text-decoration: underline;
+}
+
+.form-message {
+  min-height: 16px;
+  margin-top: -16px;
+  margin-bottom: -16px;
+  color: #b42318;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.form-message:empty {
+  display: none;
+}
+
+.form-message.success {
+  color: #17803d;
+}
+
+.login-button {
+  display: flex;
+  width: 100%;
+  height: 48px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  border-radius: 8px;
+  background: #4318ff;
+  box-shadow: 0 4px 6px rgba(67, 24, 255, 0.2);
+  color: #fff;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  transition:
+    transform 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.login-button:hover {
+  background: #3610dd;
+  box-shadow: 0 6px 12px rgba(67, 24, 255, 0.26);
+  transform: translateY(-1px);
+}
+
+.login-button:active {
+  transform: translateY(0);
+}
+
+.login-button:focus-visible {
+  box-shadow:
+    0 4px 6px rgba(67, 24, 255, 0.2),
+    0 0 0 4px rgba(67, 24, 255, 0.2);
+}
+
+.login-button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+.login-button img {
+  width: 16px;
+  height: 16px;
+}
+
+.demo-hint {
+  margin-top: 16px;
+  color: #777589;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.demo-hint code {
+  border-radius: 4px;
+  background: #f1f4fb;
+  padding: 2px 5px;
+  font-size: 11px;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 28px 20px;
+  }
+
+  .login-header h1 {
+    font-size: 21px;
+  }
+
+  .login-header p {
+    font-size: 13px;
+  }
+
+  .input-shell input {
+    padding: 0 40px;
+  }
+
+  .field-icon {
+    left: 12px;
+  }
+
+  .visibility-button {
+    right: 10px;
+  }
+}

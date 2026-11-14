@@ -1,0 +1,506 @@
+{
+  "users": [
+    {
+      "technicianId": "operator",
+      "password": "1234",
+      "name": "Budi Santoso",
+      "role": "Plant Operator",
+      "zone": "Zone A"
+    },
+    {
+      "technicianId": "engineer",
+      "password": "1234",
+      "name": "Siti Rahma",
+      "role": "Maintenance / Reliability Engineer",
+      "zone": "Zone B"
+    },
+    {
+      "technicianId": "manager",
+      "password": "1234",
+      "name": "Agus Wibowo",
+      "role": "Management",
+      "zone": "All Zones"
+    }
+  ],
+  "equipment": [
+    {
+      "id": "G-01",
+      "name": "Genset A",
+      "status": "Normal",
+      "metric": "Pressure",
+      "value": "0.8",
+      "unit": "bar",
+      "graph": "47ccd.svg",
+      "alert": "Pressure Low",
+      "detail": {
+        "zone": "Zone B — Backup Power Module",
+        "metrics": [
+          {
+            "label": "Operating Temperature",
+            "value": "91",
+            "unit": "°C",
+            "graph": "47ccd.svg"
+          },
+          {
+            "label": "Pressure",
+            "value": "0.8",
+            "unit": "bar",
+            "graph": "aad4f.svg"
+          },
+          {
+            "label": "Vibration",
+            "value": "5.6",
+            "unit": "mm/s",
+            "graph": "94630.svg"
+          },
+          {
+            "label": "Load",
+            "value": "88",
+            "unit": "%",
+            "graph": "99ef3.svg"
+          }
+        ],
+        "trend": {
+          "unit": "°C",
+          "threshold": 85,
+          "points": [
+            62,
+            68,
+            74,
+            79,
+            83,
+            88,
+            91,
+            87,
+            90,
+            93,
+            89,
+            91
+          ]
+        }
+      }
+    },
+    {
+      "id": "P-101",
+      "name": "Pump",
+      "status": "Normal",
+      "metric": "Flow Rate",
+      "value": "120",
+      "unit": "L/m",
+      "graph": "dea69.svg",
+      "detail": {
+        "zone": "Zone A — Centrifugal Module",
+        "metrics": [
+          {
+            "label": "Operating Temperature",
+            "value": "78",
+            "unit": "°C",
+            "graph": "dea69.svg"
+          },
+          {
+            "label": "Pressure",
+            "value": "2.4",
+            "unit": "bar",
+            "graph": "99ef3.svg"
+          },
+          {
+            "label": "Vibration",
+            "value": "4.2",
+            "unit": "mm/s",
+            "graph": "94630.svg"
+          },
+          {
+            "label": "Load",
+            "value": "65",
+            "unit": "%",
+            "graph": "db1d7.svg"
+          }
+        ],
+        "trend": {
+          "unit": "°C",
+          "threshold": 85,
+          "points": [
+            58,
+            62,
+            65,
+            70,
+            74,
+            78,
+            82,
+            86,
+            83,
+            79,
+            76,
+            78
+          ]
+        }
+      }
+    },
+    {
+      "id": "CH-01",
+      "name": "Chiller",
+      "status": "Normal",
+      "metric": "Cooling Load",
+      "value": "78",
+      "unit": "%",
+      "graph": "94630.svg",
+      "detail": {
+        "zone": "Zone C — Thermal Module",
+        "metrics": [
+          {
+            "label": "Operating Temperature",
+            "value": "18",
+            "unit": "°C",
+            "graph": "94630.svg"
+          },
+          {
+            "label": "Pressure",
+            "value": "1.6",
+            "unit": "bar",
+            "graph": "dea69.svg"
+          },
+          {
+            "label": "Vibration",
+            "value": "2.1",
+            "unit": "mm/s",
+            "graph": "db1d7.svg"
+          },
+          {
+            "label": "Load",
+            "value": "78",
+            "unit": "%",
+            "graph": "99ef3.svg"
+          }
+        ],
+        "trend": {
+          "unit": "°C",
+          "threshold": 30,
+          "points": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            19,
+            18,
+            17,
+            18,
+            19,
+            18,
+            18
+          ]
+        }
+      }
+    },
+    {
+      "id": "M-301",
+      "name": "Motor",
+      "status": "Warning",
+      "metric": "Temperature",
+      "value": "85",
+      "unit": "°C",
+      "graph": "aad4f.svg",
+      "detail": {
+        "zone": "Zone A — Drive Module",
+        "metrics": [
+          {
+            "label": "Operating Temperature",
+            "value": "85",
+            "unit": "°C",
+            "graph": "aad4f.svg"
+          },
+          {
+            "label": "Pressure",
+            "value": "3.1",
+            "unit": "bar",
+            "graph": "99ef3.svg"
+          },
+          {
+            "label": "Vibration",
+            "value": "6.8",
+            "unit": "mm/s",
+            "graph": "94630.svg"
+          },
+          {
+            "label": "Load",
+            "value": "72",
+            "unit": "%",
+            "graph": "db1d7.svg"
+          }
+        ],
+        "trend": {
+          "unit": "°C",
+          "threshold": 85,
+          "points": [
+            68,
+            70,
+            73,
+            76,
+            79,
+            82,
+            85,
+            88,
+            84,
+            86,
+            83,
+            85
+          ]
+        }
+      }
+    },
+    {
+      "id": "C-201",
+      "name": "Compressor",
+      "status": "Normal",
+      "metric": "Pressure",
+      "value": "6.2",
+      "unit": "bar",
+      "graph": "99ef3.svg",
+      "detail": {
+        "zone": "Zone B — Air Supply Module",
+        "metrics": [
+          {
+            "label": "Operating Temperature",
+            "value": "54",
+            "unit": "°C",
+            "graph": "99ef3.svg"
+          },
+          {
+            "label": "Pressure",
+            "value": "6.2",
+            "unit": "bar",
+            "graph": "47ccd.svg"
+          },
+          {
+            "label": "Vibration",
+            "value": "3.4",
+            "unit": "mm/s",
+            "graph": "94630.svg"
+          },
+          {
+            "label": "Load",
+            "value": "61",
+            "unit": "%",
+            "graph": "db1d7.svg"
+          }
+        ],
+        "trend": {
+          "unit": "bar",
+          "threshold": 8,
+          "points": [
+            5.2,
+            5.6,
+            5.9,
+            6.1,
+            6.4,
+            6.6,
+            6.2,
+            6,
+            6.3,
+            6.5,
+            6.2,
+            6.2
+          ]
+        }
+      }
+    },
+    {
+      "id": "CV-02",
+      "name": "Conveyor",
+      "status": "Normal",
+      "metric": "Speed",
+      "value": "1.5",
+      "unit": "m/s",
+      "graph": "db1d7.svg",
+      "detail": {
+        "zone": "Zone D — Material Handling",
+        "metrics": [
+          {
+            "label": "Operating Temperature",
+            "value": "41",
+            "unit": "°C",
+            "graph": "db1d7.svg"
+          },
+          {
+            "label": "Pressure",
+            "value": "1.1",
+            "unit": "bar",
+            "graph": "dea69.svg"
+          },
+          {
+            "label": "Vibration",
+            "value": "1.8",
+            "unit": "mm/s",
+            "graph": "94630.svg"
+          },
+          {
+            "label": "Load",
+            "value": "54",
+            "unit": "%",
+            "graph": "99ef3.svg"
+          }
+        ],
+        "trend": {
+          "unit": "m/s",
+          "threshold": 2,
+          "points": [
+            1.2,
+            1.3,
+            1.4,
+            1.5,
+            1.6,
+            1.5,
+            1.4,
+            1.5,
+            1.6,
+            1.5,
+            1.4,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "Conveyor",
+      "status": "Critical",
+      "metric": "Volt",
+      "value": "123",
+      "unit": "V",
+      "graph": "dea69.svg",
+      "alert": "Low Volt",
+      "detail": {
+        "zone": "CV1 - Buffer",
+        "metrics": [
+          {
+            "label": "Volt",
+            "value": "123",
+            "unit": "V",
+            "graph": "dea69.svg"
+          },
+          {
+            "label": "Volt",
+            "value": "123",
+            "unit": "V",
+            "graph": "dea69.svg"
+          },
+          {
+            "label": "Volt",
+            "value": "123",
+            "unit": "V",
+            "graph": "dea69.svg"
+          },
+          {
+            "label": "Volt",
+            "value": "123",
+            "unit": "V",
+            "graph": "dea69.svg"
+          }
+        ],
+        "trend": {
+          "unit": "V",
+          "threshold": 123,
+          "points": [
+            123,
+            123,
+            123,
+            123,
+            123,
+            123,
+            123,
+            123,
+            123,
+            123,
+            123,
+            123
+          ]
+        }
+      },
+      "id": "EQ-007"
+    }
+  ],
+  "alarms": [
+    {
+      "id": "AL-1001",
+      "timestamp": "Today, 08:24",
+      "machineId": "M-301",
+      "machineName": "Motor",
+      "parameter": "Vibration",
+      "value": "6.8 mm/s",
+      "severity": "Critical",
+      "acknowledged": false
+    },
+    {
+      "id": "AL-1002",
+      "timestamp": "Yesterday, 14:10",
+      "machineId": "P-101",
+      "machineName": "Pump",
+      "parameter": "Temperature",
+      "value": "82°C",
+      "severity": "Warning",
+      "acknowledged": false
+    },
+    {
+      "id": "AL-1003",
+      "timestamp": "Yesterday, 10:42",
+      "machineId": "G-01",
+      "machineName": "Genset",
+      "parameter": "Pressure",
+      "value": "0.8 bar",
+      "severity": "Critical",
+      "acknowledged": false
+    },
+    {
+      "id": "AL-1004",
+      "timestamp": "Yesterday, 09:15",
+      "machineId": "C-201",
+      "machineName": "Compressor",
+      "parameter": "Temperature",
+      "value": "54°C",
+      "severity": "Warning",
+      "acknowledged": true
+    },
+    {
+      "id": "AL-1005",
+      "timestamp": "2 days ago, 08:02",
+      "machineId": "CH-01",
+      "machineName": "Chiller",
+      "parameter": "Vibration",
+      "value": "2.1 mm/s",
+      "severity": "Warning",
+      "acknowledged": true
+    },
+    {
+      "id": "AL-1006",
+      "timestamp": "2 days ago, 02:14",
+      "machineId": "CV-02",
+      "machineName": "Conveyor",
+      "parameter": "Speed",
+      "value": "0.4 m/s",
+      "severity": "Critical",
+      "acknowledged": false
+    },
+    {
+      "id": "AL-1007",
+      "timestamp": "3 days ago, 22:51",
+      "machineId": "M-301",
+      "machineName": "Motor",
+      "parameter": "Load",
+      "value": "92%",
+      "severity": "Warning",
+      "acknowledged": true
+    },
+    {
+      "id": "AL-1008",
+      "timestamp": "3 days ago, 16:30",
+      "machineId": "G-01",
+      "machineName": "Genset",
+      "parameter": "Vibration",
+      "value": "5.6 mm/s",
+      "severity": "Warning",
+      "acknowledged": false
+    }
+  ],
+  "settings": {
+    "companyName": "MAJU TEKNIK"
+  }
+}
