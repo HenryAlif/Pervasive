@@ -37,3 +37,18 @@ export function formatClock(iso) {
   if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
+
+/**
+ * Alarm history for one machine: newest first by timestamp (not array order),
+ * including acknowledged alarms, capped at `limit`. Invalid timestamps sort last.
+ */
+export function selectMachineAlarms(alarms, machineId, limit = 3) {
+  const time = (alarm) => {
+    const t = new Date(alarm.timestamp).getTime();
+    return Number.isNaN(t) ? -Infinity : t;
+  };
+  return (alarms ?? [])
+    .filter((alarm) => alarm.machineId === machineId)
+    .sort((a, b) => time(b) - time(a))
+    .slice(0, limit);
+}

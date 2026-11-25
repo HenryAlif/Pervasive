@@ -1,8 +1,10 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import AppLayout from "../components/AppLayout.jsx";
 import RadialGauge from "../components/RadialGauge.jsx";
+import Sparkline from "../components/Sparkline.jsx";
 import TrendChart from "../components/TrendChart.jsx";
 import { useData } from "../context/DataContext.jsx";
+import { selectMachineAlarms } from "../utils/alarms.js";
 import "./EquipmentDetail.css";
 
 const asset = (name) => `/assets/${name}`;
@@ -60,6 +62,17 @@ function formatTimestamp(value) {
   });
 }
 
+/** X-axis labels for a 24h series: evenly spaced from 24h ago to now. */
+function trendLabels(count) {
+  if (count < 2) return ["Now"];
+  // 12 points cover 24h in 2-hour steps; any other count is spread evenly.
+  const stepHours = count === 12 ? 2 : 24 / (count - 1);
+  return Array.from({ length: count }, (_, i) => {
+    if (i === count - 1) return "Now";
+    return `-${Math.round(24 - i * stepHours)}h`;
+  });
+}
+
 function levelFor(value, zones) {
   const numeric = Number(value);
   return zones.find((z) => numeric >= z.from && numeric < z.to)?.level ?? "normal";
@@ -84,7 +97,7 @@ export default function EquipmentDetail() {
     );
   }
 
-  const machineAlarms = alarms.filter((alarm) => alarm.machineId === item.id).slice(0, 3);
+  const machineAlarms = selectMachineAlarms(alarms, item.id, 3);
   const isPump = item.detail.schema === "pump";
 
   const metricsByKey = isPump
@@ -136,7 +149,7 @@ export default function EquipmentDetail() {
             <section className="metric-grid" aria-label="Live readings">
               {item.detail.metrics.map((metric) => (
                 <article className="metric-tile" key={metric.label}>
-                  <img className="metric-sparkline" src={asset(metric.graph)} alt="" />
+                  <Sparkline values={metric.sparkline} status={item.status} className="metric-sparkline" />
                   <span className="metric-tile-label">{metric.label}</span>
                   <span className="metric-tile-value">
                     <b>{metric.value}</b> <small>{metric.unit}</small>
@@ -174,28 +187,28 @@ export default function EquipmentDetail() {
               ))}
             </div>
           </aside>
-
-          {!isPump && (
-            <section className="trend-card">
-              <header>
-                <h2>Performance Trend (24h)</h2>
-              </header>
-              <TrendChart
-                labels={["00:00", "06:00", "12:00", "18:00", "Now"]}
-                series={[
-                  {
-                    key: "trend",
-                    label: item.detail.trend.unit,
-                    color: "#4318ff",
-                    values: item.detail.trend.points,
-                  },
-                ]}
-                thresholds={[{ value: item.detail.trend.threshold, color: "#ef4444", label: "Threshold" }]}
-                unit={item.detail.trend.unit}
-              />
-            </section>
-          )}
         </div>
+
+        {!isPump && (
+          <section className="trend-card trend-card-wide">
+            <header>
+              <h2>Performance Trend (24h)</h2>
+            </header>
+            <TrendChart
+              labels={trendLabels(item.detail.trend.points.length)}
+              series={[
+                {
+                  key: "trend",
+                  label: item.detail.trend.unit,
+                  color: "#4318ff",
+                  values: item.detail.trend.points,
+                },
+              ]}
+              thresholds={[{ value: item.detail.trend.threshold, color: "#ef4444", label: "Threshold" }]}
+              unit={item.detail.trend.unit}
+            />
+          </section>
+        )}
       </div>
     </AppLayout>
   );

@@ -53,11 +53,12 @@ export default function TrendChart({ labels, series, thresholds = [], unit = "" 
             y2={toY(t.value)}
             stroke={t.color}
             strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
             strokeDasharray="6 6"
           />
         ))}
         {series.map((s) => (
-          <path key={s.key} d={pathFor(s.values)} fill="none" stroke={s.color} strokeWidth="2.5" />
+          <path key={s.key} d={pathFor(s.values)} fill="none" stroke={s.color} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
         ))}
       </svg>
       <div className="trend-chart-labels">

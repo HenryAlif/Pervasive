@@ -357,3 +357,18 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Full-width trend row: spans both columns of .detail-layout, so the chart
+   uses the content width instead of the narrow right column. */
+.trend-card-wide {
+  grid-column: 1 / -1;
+  padding: 20px;
+}
+
+.trend-card-wide .trend-chart-svg {
+  height: 320px;
+}
+
+.trend-card-wide .trend-chart-labels {
+  font-size: 12px;
+}

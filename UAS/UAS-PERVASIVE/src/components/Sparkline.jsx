@@ -11,14 +11,14 @@ const STATUS_COLOR = {
  * caps, absolute bottom placement via the .sparkline class) but draws the path
  * from `values`, coloured by the card's status.
  */
-export default function Sparkline({ values, status = "Normal" }) {
+export default function Sparkline({ values, status = "Normal", className = "sparkline" }) {
   const { flat, points } = toPoints(values);
   const d = flat ? FLAT_PATH : buildSmoothPath(points);
   const color = STATUS_COLOR[status] ?? STATUS_COLOR.Normal;
 
   return (
     <svg
-      className="sparkline"
+      className={className}
       viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
       preserveAspectRatio="none"
       overflow="visible"
