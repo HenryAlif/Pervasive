@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppLayout from "../components/AppLayout.jsx";
 import Dialog from "../components/Dialog.jsx";
+import Sparkline from "../components/Sparkline.jsx";
 import { useData } from "../context/DataContext.jsx";
 import "./Dashboard.css";
 
@@ -37,7 +38,7 @@ function EquipmentCard({ item, onOpen }) {
     >
       {item.status === "Critical" && <span className="critical-corner" />}
       <ConnectivityBadge state={item.connectivity ?? "ONLINE"} />
-      <img className="sparkline" src={asset(item.graph)} alt="" />
+      <Sparkline values={item.sparkline} status={item.status} />
       <span className="card-top">
         <span className="equipment-title">
           <span className="equipment-id">{item.id}</span>

@@ -35,6 +35,14 @@ function toFormState(item) {
 function buildRecord(form, existing) {
   const primaryMetric = { label: form.metric, value: form.value, unit: form.unit, graph: DEFAULT_GRAPH };
   const baseMetrics = existing?.detail?.metrics ?? [primaryMetric, primaryMetric, primaryMetric, primaryMetric];
+  // Append the new reading to the sparkline history (capped at 30 points) so the
+  // card's chart moves when a value is edited. A new machine starts empty.
+  const numericValue = Number(form.value);
+  const previous = existing?.sparkline ?? [];
+  const sparkline = Number.isFinite(numericValue)
+    ? [...previous, numericValue].slice(-30)
+    : previous;
+
   return {
     name: form.name,
     status: form.status,
@@ -42,6 +50,7 @@ function buildRecord(form, existing) {
     value: form.value,
     unit: form.unit,
     graph: existing?.graph ?? DEFAULT_GRAPH,
+    sparkline,
     alert: form.alert || undefined,
     detail: {
       zone: form.zone,
