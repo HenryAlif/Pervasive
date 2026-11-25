@@ -2,45 +2,67 @@ const WIDTH = 600;
 const HEIGHT = 180;
 const PAD = 12;
 
-export default function TrendChart({ points, threshold, unit }) {
-  const max = Math.max(...points, threshold) * 1.1;
-  const min = Math.min(Math.min(...points), threshold) * 0.9;
-  const range = max - min || 1;
+/**
+ * Multi-series line chart.
+ * series: [{ key, label, color, values: number[] }]
+ * thresholds: [{ value, color, label, dashed }]
+ * labels: x-axis labels (same length as each series)
+ */
+export default function TrendChart({ labels, series, thresholds = [], unit = "" }) {
+  const allValues = [...series.flatMap((s) => s.values), ...thresholds.map((t) => t.value)];
+  const rawMax = Math.max(...allValues);
+  const rawMin = Math.min(...allValues);
+  const span = rawMax - rawMin || 1;
+  const max = rawMax + span * 0.1;
+  const min = rawMin - span * 0.1;
+  const range = max - min;
 
-  const toX = (i) => PAD + (i / (points.length - 1)) * (WIDTH - PAD * 2);
+  const count = labels.length;
+  const toX = (i) => PAD + (i / Math.max(count - 1, 1)) * (WIDTH - PAD * 2);
   const toY = (v) => HEIGHT - PAD - ((v - min) / range) * (HEIGHT - PAD * 2);
 
-  const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"}${toX(i)},${toY(p)}`).join(" ");
-  const thresholdY = toY(threshold);
-
-  const labels = ["00:00", "06:00", "12:00", "18:00", "Now"];
+  const pathFor = (values) =>
+    values.map((v, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
 
   return (
     <div className="trend-chart">
       <div className="trend-chart-legend">
-        <span className="legend-item">
-          <span className="legend-swatch swatch-line" /> Temperature
-        </span>
-        <span className="legend-item">
-          <span className="legend-swatch swatch-dashed" /> Threshold ({threshold}
-          {unit})
-        </span>
+        {series.map((s) => (
+          <span className="legend-item" key={s.key}>
+            <span className="legend-swatch" style={{ borderTopColor: s.color }} /> {s.label}
+          </span>
+        ))}
+        {thresholds.map((t) => (
+          <span className="legend-item" key={t.label}>
+            <span
+              className="legend-swatch swatch-dashed"
+              style={{ borderTopColor: t.color }}
+            />
+            {t.label} ({t.value}
+            {unit})
+          </span>
+        ))}
       </div>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="trend-chart-svg" preserveAspectRatio="none">
-        <line
-          x1={PAD}
-          y1={thresholdY}
-          x2={WIDTH - PAD}
-          y2={thresholdY}
-          stroke="#ef4444"
-          strokeWidth="2"
-          strokeDasharray="6 6"
-        />
-        <path d={linePath} fill="none" stroke="#4318ff" strokeWidth="2.5" />
+        {thresholds.map((t) => (
+          <line
+            key={t.label}
+            x1={PAD}
+            y1={toY(t.value)}
+            x2={WIDTH - PAD}
+            y2={toY(t.value)}
+            stroke={t.color}
+            strokeWidth="2"
+            strokeDasharray="6 6"
+          />
+        ))}
+        {series.map((s) => (
+          <path key={s.key} d={pathFor(s.values)} fill="none" stroke={s.color} strokeWidth="2.5" />
+        ))}
       </svg>
       <div className="trend-chart-labels">
-        {labels.map((label) => (
-          <span key={label}>{label}</span>
+        {labels.map((label, i) => (
+          <span key={`${label}-${i}`}>{label}</span>
         ))}
       </div>
     </div>

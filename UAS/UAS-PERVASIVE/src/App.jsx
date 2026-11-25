@@ -4,6 +4,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import Equipment from "./pages/Equipment.jsx";
 import EquipmentDetail from "./pages/EquipmentDetail.jsx";
 import Alarms from "./pages/Alarms.jsx";
+import Trends from "./pages/Trends.jsx";
 import Settings from "./pages/Settings.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
@@ -41,6 +42,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <Alarms />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trends"
+        element={
+          <ProtectedRoute>
+            <Trends />
           </ProtectedRoute>
         }
       />

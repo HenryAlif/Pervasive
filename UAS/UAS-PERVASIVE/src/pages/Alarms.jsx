@@ -2,27 +2,56 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import AppLayout from "../components/AppLayout.jsx";
 import Dialog from "../components/Dialog.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useData } from "../context/DataContext.jsx";
 import "./Alarms.css";
+
+function toLocalInput(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const offsetMs = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
+}
+
+function formatTimestamp(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
+}
 
 const filters = ["All", "Critical", "Warning"];
 const SEVERITY_OPTIONS = ["Warning", "Critical"];
 
 function defaultTimestamp() {
-  const now = new Date();
-  const hours = String(now.getHours()).padStart(2, "0");
-  const minutes = String(now.getMinutes()).padStart(2, "0");
-  return `Today, ${hours}:${minutes}`;
+  return new Date().toISOString();
 }
 
 export default function Alarms() {
+  const { user } = useAuth();
   const { alarms, equipment, createAlarm, updateAlarm, deleteAlarm } = useData();
   const [activeFilter, setActiveFilter] = useState("All");
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState(null);
 
-  const toggleAck = (alarm) => {
-    updateAlarm(alarm.id, { acknowledged: !alarm.acknowledged });
+  // Acknowledgment is one-way: once acknowledged, the operator name and time are
+  // stored and the action cannot be reverted.
+  const acknowledge = (alarm) => {
+    if (alarm.acknowledged) return;
+    const now = new Date();
+    updateAlarm(alarm.id, {
+      acknowledged: true,
+      ackBy: user?.name ?? "Unknown user",
+      ackTimestamp: now.toISOString(),
+    });
   };
 
   function openCreate() {
@@ -89,36 +118,52 @@ export default function Alarms() {
           <thead>
             <tr>
               <th>Timestamp</th>
-              <th>Machine ID</th>
-              <th>Machine Name</th>
+              <th>Alarm ID</th>
+              <th>Machine</th>
               <th>Parameter</th>
               <th>Value</th>
-              <th>Status</th>
+              <th>Rule</th>
+              <th>Threshold</th>
+              <th>Severity</th>
+              <th>Acknowledgment</th>
               <th>Action</th>
             </tr>
           </thead>
           <tbody>
             {visible.map((alarm) => (
               <tr key={alarm.id} className={alarm.acknowledged ? "is-acknowledged" : ""}>
-                <td>{alarm.timestamp}</td>
+                <td>{formatTimestamp(alarm.timestamp)}</td>
+                <td>{alarm.id}</td>
                 <td>
                   <Link className="machine-link" to={`/equipment/${alarm.machineId}`}>
                     {alarm.machineId}
                   </Link>
+                  <span className="machine-name-sub">{alarm.machineName}</span>
                 </td>
-                <td>{alarm.machineName}</td>
                 <td>{alarm.parameter}</td>
                 <td>{alarm.value}</td>
+                <td>{alarm.rule ?? "—"}</td>
+                <td>{alarm.threshold ?? "—"}</td>
                 <td>
                   <span className={`status-pill pill-${alarm.severity.toLowerCase()}`}>{alarm.severity}</span>
+                </td>
+                <td>
+                  {alarm.acknowledged ? (
+                    <span className="ack-record">
+                      <strong>{alarm.ackBy ?? "—"}</strong>
+                      <small>{formatTimestamp(alarm.ackTimestamp)}</small>
+                    </span>
+                  ) : (
+                    <span className="ack-pending">Pending</span>
+                  )}
                 </td>
                 <td>
                   <div className="alarm-action-cell">
                     <button
                       type="button"
                       className={`ack-button ${alarm.acknowledged ? "is-done" : ""}`}
-                      onClick={() => toggleAck(alarm)}
-                      aria-pressed={alarm.acknowledged}
+                      onClick={() => acknowledge(alarm)}
+                      disabled={alarm.acknowledged}
                       aria-label={alarm.acknowledged ? "Acknowledged" : "Acknowledge alarm"}
                     >
                       ✓
@@ -198,8 +243,11 @@ export default function Alarms() {
               Timestamp
               <input
                 required
-                value={form.timestamp}
-                onChange={(event) => setForm((f) => ({ ...f, timestamp: event.target.value }))}
+                type="datetime-local"
+                value={toLocalInput(form.timestamp)}
+                onChange={(event) =>
+                  setForm((f) => ({ ...f, timestamp: new Date(event.target.value).toISOString() }))
+                }
               />
             </label>
             <button type="submit">Add Alarm</button>

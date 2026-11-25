@@ -12,6 +12,21 @@ const alarmIcons = {
   Warning: "a2c4c.svg",
 };
 
+const CONNECTIVITY_LABEL = {
+  ONLINE: "Online",
+  OFFLINE: "Offline",
+  STALE: "Stale Data",
+};
+
+function ConnectivityBadge({ state }) {
+  return (
+    <span className={`connectivity-badge conn-${state.toLowerCase()}`}>
+      <span className="connectivity-dot" aria-hidden="true" />
+      {CONNECTIVITY_LABEL[state] ?? state}
+    </span>
+  );
+}
+
 function EquipmentCard({ item, onOpen }) {
   return (
     <button
@@ -21,6 +36,7 @@ function EquipmentCard({ item, onOpen }) {
       aria-label={`View ${item.name} details`}
     >
       {item.status === "Critical" && <span className="critical-corner" />}
+      <ConnectivityBadge state={item.connectivity ?? "ONLINE"} />
       <img className="sparkline" src={asset(item.graph)} alt="" />
       <span className="card-top">
         <span className="equipment-title">
@@ -54,13 +70,17 @@ export default function Dashboard() {
   const warning = equipment.filter((item) => item.status === "Warning").length;
   const critical = equipment.filter((item) => item.status === "Critical").length;
 
+  const connectivityStates = equipment.map((item) => item.connectivity ?? "ONLINE");
+  const onlineCount = connectivityStates.filter((s) => s === "ONLINE").length;
+  const overallConnectivity = onlineCount === total ? "ONLINE" : onlineCount === 0 ? "OFFLINE" : "STALE";
+
   return (
     <AppLayout onCreateWorkOrder={() => setWorkOrderOpen(true)}>
       <header className="page-header">
         <div>
           <h1>Site Overview</h1>
           <p>
-            Last Update: 14:20:05 • System Status: <strong>Online</strong>
+            Connectivity: <ConnectivityBadge state={overallConnectivity} /> • {onlineCount} of {total} online
           </p>
         </div>
         <div className="kpi-bar" aria-label="Status summary">
@@ -102,7 +122,7 @@ export default function Dashboard() {
                       <strong>
                         {alarm.machineId} {alarm.parameter} {alarm.severity === "Critical" ? "Alert" : "Warning"}
                       </strong>
-                      <time>{alarm.timestamp}</time>
+                      <time>{new Date(alarm.timestamp).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}</time>
                     </p>
                     <span>
                       {alarm.machineName} — {alarm.parameter} reading {alarm.value}.

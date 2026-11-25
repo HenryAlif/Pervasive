@@ -10,6 +10,7 @@ const navigation = [
   { label: "Dashboard", icon: "6d895.svg", path: "/dashboard", match: ["/dashboard"] },
   { label: "Equipment", icon: "32ed4.svg", path: "/equipment", match: ["/equipment"] },
   { label: "Alarms", icon: "314a5.svg", path: "/alarms", match: ["/alarms"] },
+  { label: "Trends", icon: "32ed4.svg", path: "/trends", match: ["/trends"] },
   { label: "Settings", icon: "5d4e2.svg", path: "/settings", match: ["/settings"] },
 ];
 

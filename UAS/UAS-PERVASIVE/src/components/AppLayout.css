@@ -228,7 +228,7 @@ button {
   display: none;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .mobile-menu {
     position: fixed;
     top: 14px;

@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import AppLayout from "../components/AppLayout.jsx";
+import RadialGauge from "../components/RadialGauge.jsx";
 import TrendChart from "../components/TrendChart.jsx";
 import { useData } from "../context/DataContext.jsx";
 import "./EquipmentDetail.css";
@@ -10,6 +11,59 @@ const alarmIcons = {
   Critical: "d7b92.svg",
   Warning: "a2c4c.svg",
 };
+
+const SOURCE_LABEL = {
+  PHYSICAL_SENSOR: "Physical Sensor",
+  SIMULATED: "Simulated",
+};
+
+// Components of a centrifugal pump, shown in the schematic. Each is linked to
+// the metric whose reading it influences most directly.
+const PUMP_PARTS = [
+  { key: "motor", label: "Motor", metric: "motor_current" },
+  { key: "bearing", label: "Bearing House", metric: "temperature" },
+  { key: "seal", label: "Mechanical Seal", metric: "discharge_pressure" },
+  { key: "impeller", label: "Impeller", metric: "vibration_rms" },
+];
+
+function PumpSchematic({ metricsByKey }) {
+  return (
+    <section className="pump-schematic" aria-label="Pump component schematic">
+      <h2>Pump Components</h2>
+      <div className="pump-schematic-grid">
+        {PUMP_PARTS.map((part) => {
+          const metric = metricsByKey[part.metric];
+          const level = metric?.level ?? "normal";
+          return (
+            <div className={`pump-part part-${level}`} key={part.key}>
+              <span className="pump-part-name">{part.label}</span>
+              <span className="pump-part-value">
+                {metric ? `${metric.value} ${metric.unit}` : "—"}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function formatTimestamp(value) {
+  const date = new Date(value);
+  if (!value || Number.isNaN(date.getTime())) return value ?? "—";
+  return date.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
+function levelFor(value, zones) {
+  const numeric = Number(value);
+  return zones.find((z) => numeric >= z.from && numeric < z.to)?.level ?? "normal";
+}
 
 export default function EquipmentDetail() {
   const { id } = useParams();
@@ -31,6 +85,13 @@ export default function EquipmentDetail() {
   }
 
   const machineAlarms = alarms.filter((alarm) => alarm.machineId === item.id).slice(0, 3);
+  const isPump = item.detail.schema === "pump";
+
+  const metricsByKey = isPump
+    ? Object.fromEntries(
+        item.detail.metrics.map((m) => [m.key, { ...m, level: levelFor(m.value, m.zones) }]),
+      )
+    : {};
 
   return (
     <AppLayout>
@@ -53,17 +114,40 @@ export default function EquipmentDetail() {
       </header>
 
       <div className="detail-layout">
-        <section className="metric-grid" aria-label="Live readings">
-          {item.detail.metrics.map((metric) => (
-            <article className="metric-tile" key={metric.label}>
-              <img className="metric-sparkline" src={asset(metric.graph)} alt="" />
-              <span className="metric-tile-label">{metric.label}</span>
-              <span className="metric-tile-value">
-                <b>{metric.value}</b> <small>{metric.unit}</small>
-              </span>
-            </article>
-          ))}
-        </section>
+        <div className="detail-main">
+          {isPump ? (
+            <section className="gauge-grid" aria-label="Live readings">
+              {item.detail.metrics.map((metric) => (
+                <article className="gauge-tile" key={metric.key}>
+                  <div className="gauge-tile-head">
+                    <span className="metric-tile-label">{metric.label}</span>
+                    <span className={`source-badge source-${metric.source.toLowerCase()}`}>
+                      {SOURCE_LABEL[metric.source] ?? metric.source}
+                    </span>
+                  </div>
+                  <RadialGauge value={metric.value} unit={metric.unit} zones={metric.zones} />
+                  <span className={`gauge-level level-${levelFor(metric.value, metric.zones)}`}>
+                    {levelFor(metric.value, metric.zones)}
+                  </span>
+                </article>
+              ))}
+            </section>
+          ) : (
+            <section className="metric-grid" aria-label="Live readings">
+              {item.detail.metrics.map((metric) => (
+                <article className="metric-tile" key={metric.label}>
+                  <img className="metric-sparkline" src={asset(metric.graph)} alt="" />
+                  <span className="metric-tile-label">{metric.label}</span>
+                  <span className="metric-tile-value">
+                    <b>{metric.value}</b> <small>{metric.unit}</small>
+                  </span>
+                </article>
+              ))}
+            </section>
+          )}
+
+          {isPump && <PumpSchematic metricsByKey={metricsByKey} />}
+        </div>
 
         <div className="detail-side">
           <aside className="alarms-panel detail-alarms">
@@ -79,7 +163,7 @@ export default function EquipmentDetail() {
                   <div>
                     <p>
                       <strong>{alarm.parameter}</strong>
-                      <time>{alarm.timestamp}</time>
+                      <time>{formatTimestamp(alarm.timestamp)}</time>
                     </p>
                     <span>
                       {alarm.value} —{" "}
@@ -91,16 +175,26 @@ export default function EquipmentDetail() {
             </div>
           </aside>
 
-          <section className="trend-card">
-            <header>
-              <h2>Performance Trend (24h)</h2>
-            </header>
-            <TrendChart
-              points={item.detail.trend.points}
-              threshold={item.detail.trend.threshold}
-              unit={item.detail.trend.unit}
-            />
-          </section>
+          {!isPump && (
+            <section className="trend-card">
+              <header>
+                <h2>Performance Trend (24h)</h2>
+              </header>
+              <TrendChart
+                labels={["00:00", "06:00", "12:00", "18:00", "Now"]}
+                series={[
+                  {
+                    key: "trend",
+                    label: item.detail.trend.unit,
+                    color: "#4318ff",
+                    values: item.detail.trend.points,
+                  },
+                ]}
+                thresholds={[{ value: item.detail.trend.threshold, color: "#ef4444", label: "Threshold" }]}
+                unit={item.detail.trend.unit}
+              />
+            </section>
+          )}
         </div>
       </div>
     </AppLayout>

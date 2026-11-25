@@ -191,19 +191,169 @@
   font-weight: 600;
 }
 
+.detail-main {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+}
+
+.gauge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.gauge-tile {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  border: 1px solid rgb(200 196 218 / 30%);
+  border-radius: 12px;
+  background: #fff;
+  padding: 16px;
+  box-shadow: 0 18px 40px rgb(112 144 176 / 12%);
+}
+
+.gauge-tile-head {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gauge-tile-head .metric-tile-label {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.source-badge {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.source-physical_sensor {
+  background: #e6f7ef;
+  color: #0f7a46;
+}
+
+.source-simulated {
+  background: #eef0fb;
+  color: #4a4c8a;
+}
+
+.radial-gauge {
+  width: 120px;
+  height: 120px;
+}
+
+.radial-gauge-value {
+  fill: #091b2b;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.radial-gauge-unit {
+  fill: #464557;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 10px;
+}
+
+.gauge-level {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.level-normal {
+  color: #15803d;
+}
+
+.level-warning {
+  color: #b45309;
+}
+
+.level-critical {
+  color: #b91c1c;
+}
+
+.pump-schematic {
+  border: 1px solid rgb(200 196 218 / 30%);
+  border-radius: 12px;
+  background: #fff;
+  padding: 16px;
+  box-shadow: 0 18px 20px rgb(112 144 176 / 12%);
+}
+
+.pump-schematic h2 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.pump-schematic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pump-part {
+  display: grid;
+  gap: 4px;
+  border: 1px solid rgb(200 196 218 / 40%);
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.pump-part.part-normal {
+  border-left-color: #22c55e;
+}
+
+.pump-part.part-warning {
+  border-left-color: #f59e0b;
+}
+
+.pump-part.part-critical {
+  border-left-color: #ef4444;
+}
+
+.pump-part-name {
+  color: #464557;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pump-part-value {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
 @media (max-width: 1050px) {
   .detail-layout {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .detail-title h1 {
     font-size: 22px;
     line-height: 30px;
   }
 
-  .metric-grid {
+  .metric-grid,
+  .gauge-grid,
+  .pump-schematic-grid {
     grid-template-columns: 1fr;
   }
 }
