@@ -83,11 +83,67 @@
   color: #ef4444;
 }
 
+/* One column definition shared by the header (KPI bar) and the body (cards +
+   alarms panel), so the two right-hand edges line up exactly. */
+.dashboard-header,
+.dashboard-layout {
+  --dashboard-columns: minmax(0, 2fr) minmax(280px, 1fr);
+}
+
+.dashboard-header {
+  display: grid;
+  grid-template-columns: var(--dashboard-columns);
+  align-items: end;
+  gap: 24px;
+  min-height: 0;
+}
+
+.dashboard-header .kpi-bar {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px;
+}
+
+.dashboard-header .kpi {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 6px;
+}
+
+/* The header column is narrow (280px) at tablet widths; keep the four KPI
+   labels on one line by tightening tracking instead of wrapping them. */
+.dashboard-header .kpi span {
+  font-size: 10px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.dashboard-header .kpi strong {
+  font-size: 18px;
+}
+
 .dashboard-layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  grid-template-columns: var(--dashboard-columns);
   gap: 24px;
   margin-top: 24px;
+}
+
+.alarm-more {
+  display: block;
+  padding: 12px 16px;
+  color: #2f00c8;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-align: center;
+  text-decoration: none;
+  border-top: 1px solid #dfe2e9;
+}
+
+.alarm-more:hover {
+  text-decoration: underline;
 }
 
 .equipment-grid {
@@ -361,6 +417,11 @@
   .page-header {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .dashboard-header {
+    grid-template-columns: 1fr;
+    align-items: flex-start;
   }
 
   .kpi-bar {

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import AppLayout from "../components/AppLayout.jsx";
 import Dialog from "../components/Dialog.jsx";
 import Sparkline from "../components/Sparkline.jsx";
+import { formatClock, selectDashboardAlarms } from "../utils/alarms.js";
 import { useData } from "../context/DataContext.jsx";
 import "./Dashboard.css";
 
@@ -64,7 +65,8 @@ export default function Dashboard() {
   const { equipment, alarms, loading } = useData();
   const [workOrderOpen, setWorkOrderOpen] = useState(false);
 
-  const recentAlarms = alarms.slice(0, 3);
+  // Today's unresolved alarms only, newest first (see utils/alarms.js).
+  const { items: recentAlarms, hiddenCount } = selectDashboardAlarms(alarms, new Date());
 
   const total = equipment.length;
   const normal = equipment.filter((item) => item.status === "Normal").length;
@@ -77,7 +79,7 @@ export default function Dashboard() {
 
   return (
     <AppLayout onCreateWorkOrder={() => setWorkOrderOpen(true)}>
-      <header className="page-header">
+      <header className="page-header dashboard-header">
         <div>
           <h1>Site Overview</h1>
           <p>
@@ -115,6 +117,9 @@ export default function Dashboard() {
               <Link to="/alarms">View All</Link>
             </header>
             <div className="alarm-list">
+              {recentAlarms.length === 0 && (
+                <div className="all-clear">No unresolved alarms reported today.</div>
+              )}
               {recentAlarms.map((alarm) => (
                 <article className="alarm-item" key={alarm.id}>
                   <img src={asset(alarmIcons[alarm.severity])} alt="" />
@@ -123,7 +128,7 @@ export default function Dashboard() {
                       <strong>
                         {alarm.machineId} {alarm.parameter} {alarm.severity === "Critical" ? "Alert" : "Warning"}
                       </strong>
-                      <time>{new Date(alarm.timestamp).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}</time>
+                      <time>{formatClock(alarm.timestamp)}</time>
                     </p>
                     <span>
                       {alarm.machineName} — {alarm.parameter} reading {alarm.value}.
@@ -131,6 +136,11 @@ export default function Dashboard() {
                   </div>
                 </article>
               ))}
+              {hiddenCount > 0 && (
+                <Link className="alarm-more" to="/alarms">
+                  +{hiddenCount} more unresolved
+                </Link>
+              )}
             </div>
           </aside>
         </div>
