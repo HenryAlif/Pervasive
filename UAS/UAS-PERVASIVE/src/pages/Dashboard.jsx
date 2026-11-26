@@ -1,7 +1,5 @@
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppLayout from "../components/AppLayout.jsx";
-import Dialog from "../components/Dialog.jsx";
 import Sparkline from "../components/Sparkline.jsx";
 import { formatClock, selectDashboardAlarms } from "../utils/alarms.js";
 import { useData } from "../context/DataContext.jsx";
@@ -63,7 +61,6 @@ function EquipmentCard({ item, onOpen }) {
 export default function Dashboard() {
   const navigate = useNavigate();
   const { equipment, alarms, loading } = useData();
-  const [workOrderOpen, setWorkOrderOpen] = useState(false);
 
   // Today's unresolved alarms only, newest first (see utils/alarms.js).
   const { items: recentAlarms, hiddenCount } = selectDashboardAlarms(alarms, new Date());
@@ -78,7 +75,7 @@ export default function Dashboard() {
   const overallConnectivity = onlineCount === total ? "ONLINE" : onlineCount === 0 ? "OFFLINE" : "STALE";
 
   return (
-    <AppLayout onCreateWorkOrder={() => setWorkOrderOpen(true)}>
+    <AppLayout>
       <header className="page-header dashboard-header">
         <div>
           <h1>Site Overview</h1>
@@ -146,33 +143,6 @@ export default function Dashboard() {
         </div>
       )}
 
-      {workOrderOpen && (
-        <Dialog title="Create Work Order" onClose={() => setWorkOrderOpen(false)}>
-          <form
-            className="modal-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setWorkOrderOpen(false);
-            }}
-          >
-            <label>
-              Equipment
-              <select defaultValue={equipment[0]?.id}>
-                {equipment.map((item) => (
-                  <option value={item.id} key={item.id}>
-                    {item.id} — {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Work description
-              <textarea placeholder="Describe the inspection details..." required />
-            </label>
-            <button type="submit">Create Work Order</button>
-          </form>
-        </Dialog>
-      )}
     </AppLayout>
   );
 }
