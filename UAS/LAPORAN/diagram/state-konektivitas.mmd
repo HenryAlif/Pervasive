@@ -1,0 +1,10 @@
+%% Connectivity state — DESC FR-4 and R-06. Status: DESIGN (the badge exists in the HMI;
+%% the transitions below depend on live packets, which are not connected yet).
+stateDiagram-v2
+    [*] --> ONLINE : perangkat terdaftar
+    ONLINE --> OFFLINE : tidak ada paket > 10 s (R-06)
+    OFFLINE --> ONLINE : paket diterima kembali
+    ONLINE --> OFFLINE : LWT "OFFLINE" dari broker
+    OFFLINE --> ONLINE : LWT "ONLINE" (birth) diterima
+    ONLINE --> HISTORICAL : data berhenti, ditampilkan dari riwayat
+    HISTORICAL --> ONLINE : paket baru diterima

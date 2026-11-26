@@ -1,0 +1,49 @@
+%% Architecture — 5 layers. Labels show implementation status:
+%% [OK] implemented and running   [PARTIAL] partly implemented   [DESIGN] design only
+flowchart LR
+    subgraph L1["Lapis 1 · Sensing  [DESIGN]"]
+        S1["DS18B20<br/>temperatur casing<br/>GPIO 4"]
+        S2["MPU6050<br/>getaran bearing<br/>GPIO 21/22 I2C"]
+        S3["Transduser tekanan<br/>atau simulasi · GPIO 34"]
+        S4["ACS712 arus motor<br/>atau simulasi · GPIO 35"]
+    end
+
+    subgraph L2["Lapis 2 · Edge  [DESIGN]"]
+        E1["ESP32 NodeMCU-32S<br/>sampling 1 Hz<br/>RMS getaran, JSON"]
+    end
+
+    subgraph L3["Lapis 3 · Komunikasi  [DESIGN]"]
+        M1["MQTT over Wi-Fi<br/>broker Mosquitto<br/>LWT untuk status"]
+    end
+
+    subgraph L4["Lapis 4 · Backend  [PARTIAL]"]
+        B1["Subscriber MQTT<br/>[DESIGN]"]
+        B2["Rules engine<br/>R-01 s.d. R-06<br/>fungsi teruji, belum terhubung<br/>[PARTIAL]"]
+        B3[("Penyimpanan<br/>db.json, skema SQLite<br/>[PARTIAL]")]
+        B4["REST API<br/>middleware Vite, dev saja<br/>[OK]"]
+        B5["WebSocket / push<br/>[DESIGN]"]
+    end
+
+    subgraph L5["Lapis 5 · HMI  [OK]"]
+        H1["Dashboard · Equipment Detail<br/>Historical Trends · Alarms<br/>React + Vite"]
+    end
+
+    S1 --> E1
+    S2 --> E1
+    S3 --> E1
+    S4 --> E1
+    E1 -->|"MQTT publish<br/>iiot/pump01/telemetry"| M1
+    M1 -->|"MQTT subscribe"| B1
+    B1 --> B2
+    B2 --> B3
+    B3 --> B4
+    B4 -->|"HTTP JSON<br/>polling saat ini"| H1
+    B2 -.->|"rancangan"| B5
+    B5 -.-> H1
+
+    classDef ok fill:#e6f7ef,stroke:#0f7a46,color:#0a3d24
+    classDef partial fill:#fff4e0,stroke:#b45309,color:#5c3500
+    classDef design fill:#eef0fb,stroke:#4a4c8a,color:#2a2c55,stroke-dasharray:4 3
+    class H1,B4 ok
+    class B2,B3 partial
+    class S1,S2,S3,S4,E1,M1,B1,B5 design

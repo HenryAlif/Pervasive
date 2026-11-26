@@ -1,0 +1,68 @@
+%% Entity-relationship model of server/schema.sql. Status: the SQLite schema is verified
+%% (creates cleanly, constraints tested). The app still reads db.json; SQLite is not wired in.
+erDiagram
+    USERS {
+        text technician_id PK
+        text password
+        text name
+        text role
+        text zone
+    }
+    SETTINGS {
+        text key PK
+        text value
+    }
+    EQUIPMENT {
+        text id PK
+        text name
+        text status
+        text connectivity
+        text last_seen
+        text trend_json
+        text sparkline_json
+    }
+    METRICS {
+        int id PK
+        text equipment_id FK
+        text key
+        text label
+        text source
+        text sparkline_json
+        text history_json
+    }
+    METRIC_ZONES {
+        int id PK
+        int metric_id FK
+        int position
+        real from_value
+        real to_value
+        text level
+    }
+    ALARM_RULES {
+        text rule_id PK
+        text name
+        text severity
+        int min_duration_s
+    }
+    ALARMS {
+        text id PK
+        text ts
+        text equipment_id FK
+        text rule_id FK
+        text severity
+        int acknowledged
+        text ack_by
+        text ack_timestamp
+    }
+    TELEMETRY {
+        int id PK
+        int metric_id FK
+        text ts
+        real value
+        text source
+    }
+    EQUIPMENT ||--o{ METRICS : "memiliki"
+    METRICS ||--o{ METRIC_ZONES : "gauge zones"
+    EQUIPMENT ||--o{ ALARMS : "memicu"
+    ALARM_RULES o|--o{ ALARMS : "aturan"
+    METRICS ||--o{ TELEMETRY : "menerima (belum ada data)"

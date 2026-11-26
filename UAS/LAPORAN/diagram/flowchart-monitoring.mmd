@@ -1,0 +1,34 @@
+%% Monitoring flow per telemetry packet — DESC 5.1, rules R-01..R-06.
+%% Status: the rule functions are implemented and tested (src/utils/rules.js).
+%% Packet arrival, the 10 s timer, duration checks and alarm logging are DESIGN only.
+flowchart TD
+    A(["Paket telemetri masuk<br/>timestamp, device_id, metrik"]) --> V{"Nilai valid?<br/>angka, tidak NaN"}
+    V -- "tidak" --> Z1["Abaikan nilai<br/>catat sebagai invalid"]
+    V -- "ya" --> ST{"R-06<br/>data terakhir > 10 s?"}
+    ST -- "ya" --> OFF["Status: OFFLINE / STALE<br/>alarm R-06"] --> OUT
+    ST -- "tidak" --> T1{"R-02<br/>T > 70.0 °C?"}
+    T1 -- "ya" --> CR1["CRITICAL · R-02<br/>syarat durasi ≥ 2 s"] --> AGG
+    T1 -- "tidak" --> T2{"R-01<br/>T > 55.0 °C?"}
+    T2 -- "ya" --> WR1["WARNING · R-01<br/>syarat durasi ≥ 3 s"] --> AGG
+    T2 -- "tidak" --> AGG
+    AGG["Lanjut ke getaran"] --> V1{"R-04<br/>V_RMS > 4.5 mm/s?"}
+    V1 -- "ya" --> CR2["CRITICAL · R-04"] --> DRY
+    V1 -- "tidak" --> V2{"R-03<br/>V_RMS > 2.8 mm/s?"}
+    V2 -- "ya" --> WR2["WARNING · R-03"] --> DRY
+    V2 -- "tidak" --> DRY
+    DRY{"R-05<br/>I > 0.8 A DAN<br/>P < 0.3 bar?"}
+    DRY -- "ya" --> CR3["CRITICAL · R-05<br/>DRY-RUNNING, prioritas tertinggi"] --> WORST
+    DRY -- "tidak" --> WORST
+    WORST["Status mesin =<br/>level terburuk<br/>CRITICAL > WARNING > NORMAL"]
+    WORST --> CMP{"Naik dibanding<br/>status sebelumnya?"}
+    CMP -- "ya" --> LOG["Catat alarm baru<br/>rule, nilai, threshold, severity"]
+    CMP -- "tidak" --> OUT
+    LOG --> OUT(["Kirim status ke HMI"])
+    OUT --> ACK{"Operator<br/>acknowledge?"}
+    ACK -- "ya" --> SAVE["Simpan ack_by dan<br/>ack_timestamp"]
+    ACK -- "tidak" --> WAIT["Alarm tetap aktif"]
+
+    classDef design fill:#eef0fb,stroke:#4a4c8a,stroke-dasharray:4 3
+    classDef impl fill:#e6f7ef,stroke:#0f7a46
+    class A,V,ST,LOG,CMP,ACK,SAVE,WAIT,OUT design
+    class T1,T2,V1,V2,DRY,WORST,CR1,CR2,CR3,WR1,WR2 impl

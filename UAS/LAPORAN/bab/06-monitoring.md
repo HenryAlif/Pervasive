@@ -6,12 +6,12 @@ Bab ini menjelaskan alur evaluasi kondisi dan alarm. Logika ini **didefinisikan 
 
 | Rule | Kondisi | Level | Respons yang dirancang |
 |---|---|---|---|
-| R-01 | T > 55.0 °C | WARNING | Banner kuning, pencatatan event; operator menjadwalkan pengecekan lubrikasi |
-| R-01 | T > 70.0 °C | CRITICAL | Indikator merah berkedip; operator wajib acknowledge dan inspeksi |
-| R-02 | V_RMS > 2.8 mm/s | WARNING | Peringatan pada grafik vibrasi; indikasi awal unbalance |
-| R-02 | V_RMS > 4.5 mm/s | CRITICAL | Banner darurat, log kritis; risiko kegagalan bearing |
-| R-03 | I > 0.8 A **dan** P < 0.3 bar | CRITICAL (DRY_RUNNING) | Alarm prioritas tertinggi; indikasi kehilangan fluida hisap |
-| R-04 | Data terakhir > 10 s | OFFLINE / STALE | Status koneksi terputus; status aktif dinonaktifkan sementara |
+| R-01 | T > 55.0 °C (≥ 3 s) | WARNING | Banner kuning, pencatatan event; operator menjadwalkan pengecekan lubrikasi |
+| R-02 | T > 70.0 °C (≥ 2 s) | CRITICAL | Indikator merah berkedip; operator wajib acknowledge dan inspeksi |
+| R-03 | V_RMS > 2.8 mm/s | WARNING | Peringatan pada grafik vibrasi; indikasi awal unbalance |
+| R-04 | V_RMS > 4.5 mm/s | CRITICAL | Banner darurat, log kritis; risiko kegagalan bearing |
+| R-05 | I > 0.8 A **dan** P < 0.3 bar | CRITICAL (DRY_RUNNING) | Alarm prioritas tertinggi; indikasi kehilangan fluida hisap |
+| R-06 | Data terakhir > 10 s | OFFLINE (STALE) | Status koneksi terputus; status aktif dinonaktifkan sementara |
 
 Batas dalam tabel bersifat **eksklusif di sisi "lebih dari"**: nilai tepat 55.0 °C masih NORMAL, dan nilai tepat 10 detik masih ONLINE. Perilaku batas ini diuji secara eksplisit.
 
@@ -20,14 +20,20 @@ Batas dalam tabel bersifat **eksklusif di sisi "lebih dari"**: nilai tepat 55.0 
 Alur yang dirancang untuk setiap paket data:
 
 1. Terima paket dengan `timestamp`, `device_id`, dan metrik.
-2. Hitung selisih waktu terhadap paket sebelumnya; jika > 10 s, tetapkan STALE (R-04) dan berhenti.
-3. Evaluasi R-01 pada temperatur, R-02 pada vibrasi.
-4. Evaluasi R-03 dengan menggabungkan arus dan tekanan.
+2. Hitung selisih waktu terhadap paket sebelumnya; jika > 10 s, tetapkan OFFLINE (R-06) dan berhenti.
+3. Evaluasi R-01 dan R-02 pada temperatur, R-03 dan R-04 pada getaran.
+4. Evaluasi R-05 dengan menggabungkan arus dan tekanan.
 5. Ambil level terburuk (CRITICAL > WARNING > NORMAL) sebagai status mesin.
 6. Jika level naik dibandingkan status sebelumnya, catat alarm baru dengan rule, nilai, dan threshold.
 7. Kirim status terbaru ke HMI.
 
-> [ISI OLEH HENRY] Flowchart visual dari alur di atas (sumber Mermaid di `UAS/LAPORAN/diagram/`).
+Gambar 6.1 menunjukkan alur evaluasi lengkap. Kotak hijau adalah logika yang sudah diimplementasikan dan diuji (`src/utils/rules.js`); kotak putih putus-putus adalah rancangan yang belum terhubung ke aliran data.
+
+![Gambar 6.1 — Flowchart monitoring per paket telemetri](diagram/flowchart-monitoring.png)
+
+Gambar 6.2 menunjukkan status konektivitas yang ditentukan oleh R-06.
+
+![Gambar 6.2 — Diagram status konektivitas](diagram/state-konektivitas.png)
 
 **Langkah 1–7 di atas adalah rancangan.** Fungsi evaluasi untuk langkah 3–5 sudah ada dan diuji (`src/utils/rules.js`, `worstLevel`). Langkah 1, 2, 6, dan 7 belum diimplementasikan karena bergantung pada jalur data (Bab 5.4).
 

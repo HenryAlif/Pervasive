@@ -1,0 +1,22 @@
+%% Block diagram of the ESP32 connections from DESC 2.4. This is NOT a wiring schematic:
+%% resistor values, power rails and sensor module pin-outs must be checked on the bench.
+%% Status: DESIGN. Nothing here has been assembled.
+flowchart LR
+    subgraph ESP["ESP32 NodeMCU-32S"]
+        G4["GPIO 4"]
+        G2122["GPIO 21 SDA<br/>GPIO 22 SCL"]
+        G34["GPIO 34 ADC"]
+        G35["GPIO 35 ADC"]
+        WIFI["Wi-Fi 2.4 GHz"]
+    end
+    DS["DS18B20 waterproof<br/>casing · 1-Wire"]
+    MPU["MPU6050<br/>bearing · I2C"]
+    PT["Transduser tekanan<br/>pipa keluar<br/>0 s.d. 10 bar"]
+    CS["ACS712<br/>motor pompa · 0–20 A"]
+    PU["Pull-up 4.7 kΩ"]
+    G4 --- DS
+    PU -. "pada jalur 1-Wire" .- G4
+    G2122 --- MPU
+    G34 --- PT
+    G35 --- CS
+    WIFI --> BROKER["Broker MQTT<br/>(Mosquitto)"]

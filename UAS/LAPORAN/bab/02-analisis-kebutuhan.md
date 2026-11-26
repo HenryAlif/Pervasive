@@ -23,10 +23,12 @@ Pengguna dalam implementasi ini memakai tiga akun demonstrasi yang sesuai dengan
 
 ## 2.3 Aturan Deteksi Kondisi Abnormal
 
-- **R-01 (Overheating):** jika T > 55.0 °C, status WARNING; jika T > 70.0 °C, status CRITICAL.
-- **R-02 (Vibration):** jika V_RMS > 2.8 mm/s, WARNING; jika V_RMS > 4.5 mm/s, CRITICAL.
-- **R-03 (Dry-running):** jika I > 0.8 A dan P < 0.3 bar, CRITICAL (DRY_RUNNING).
-- **R-04 (Communication loss):** jika data terakhir lebih dari 10 detik lalu, status OFFLINE / STALE DATA.
+- **R-01 (Bearing warning):** jika T > 55.0 °C, status WARNING, dengan syarat berlangsung minimal 3 detik.
+- **R-02 (Severe overheating):** jika T > 70.0 °C, status CRITICAL, dengan syarat berlangsung minimal 2 detik.
+- **R-03 (Minor vibration):** jika V_RMS > 2.8 mm/s, status WARNING.
+- **R-04 (Severe vibration):** jika V_RMS > 4.5 mm/s, status CRITICAL.
+- **R-05 (Dry-running):** jika I > 0.8 A dan P < 0.3 bar, status CRITICAL (DRY_RUNNING).
+- **R-06 (Communication loss):** jika data terakhir lebih dari 10 detik lalu, status OFFLINE (STALE DATA).
 
 Aturan R-01 s.d. R-04 di atas adalah definisi kebutuhan. **Implementasi evaluasi otomatisnya belum tersedia** dalam sistem yang diuji; lihat Bab 5 dan Bab 9.
 

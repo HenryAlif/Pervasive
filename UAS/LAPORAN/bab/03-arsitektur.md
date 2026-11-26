@@ -45,6 +45,31 @@ Kontrak data yang sudah berjalan di aplikasi (`server/db.json`) memakai nama fie
 
 > [ISI OLEH HENRY] Wiring diagram bergambar dan konfirmasi pin sesuai perakitan fisik. Tabel di atas adalah rancangan dari DESC 2.4 dan belum diverifikasi dengan perangkat nyata.
 
-## 3.5 Diagram
+## 3.5 Diagram Arsitektur
 
-Diagram arsitektur, DFD, dan flowchart monitoring (Bab 6) dirender dari sumber teks di `UAS/LAPORAN/diagram/`.
+Gambar 3.1 menunjukkan lima lapis arsitektur beserta status implementasi tiap komponen. Warna kotak mengikuti status: hijau berjalan, kuning sebagian, dan biru putus-putus rancangan.
+
+![Gambar 3.1 — Arsitektur lima lapis dengan status implementasi](diagram/arsitektur.png)
+
+## 3.6 Model Data
+
+Gambar 3.2 memperlihatkan model data yang dirancang dalam SQLite (`server/schema.sql`). Skema ini sudah diverifikasi: dapat dibuat dengan bersih, dapat dijalankan dua kali tanpa galat, dan seluruh data demonstrasi (users 3, settings 1, equipment 6, metrics 24, zona gauge 15, alarm 8) dapat dimuat tanpa melanggar constraint. Aplikasi saat ini masih membaca `db.json`; SQLite belum dihubungkan ke aplikasi.
+
+![Gambar 3.2 — Model entitas-relasi](diagram/er-database.png)
+
+Keputusan desain yang dicatat:
+
+- **Deret angka demo** (sparkline, tren, riwayat) disimpan sebagai kolom JSON, karena itu cuplikan tampilan. Data sensor nanti masuk ke tabel `telemetry`.
+- **Waktu** disimpan dalam ISO 8601 UTC. Data demo memakai offset `+07:00`, sehingga pemuat data harus menormalkannya.
+- **Constraint** mencegah data tidak konsisten: status dan severity terbatas pada nilai yang diizinkan, acknowledge harus mencantumkan siapa yang mengakui, dan alarm tidak boleh merujuk mesin atau aturan yang tidak ada.
+- **Foreign key tidak aktif secara default** di SQLite dan berlaku per koneksi. Setiap sesi harus menjalankan `PRAGMA foreign_keys = ON;`. Ini telah diuji: dengan PRAGMA aktif, 14 uji (11 penolakan, 3 penerimaan) lolos.
+
+## 3.7 Diagram Sambungan Hardware
+
+Gambar 3.3 adalah **diagram blok** sambungan ESP32 berdasarkan pin pada DESC 2.4. Ini bukan skema kelistrikan: nilai resistor, rel daya, dan pin-out modul harus diperiksa langsung pada perangkat.
+
+![Gambar 3.3 — Diagram blok sambungan ESP32 (rancangan)](diagram/koneksi-hardware.png)
+
+> [PERLU DICEK HENRY] Pin GPIO 34 dan 35 adalah masukan ADC dengan batas 3,3 V. Keluaran transduser tekanan dan ACS712 dapat melebihi batas itu, sehingga mungkin perlu pembagi tegangan. Modul yang dipakai belum ditetapkan di DESC.
+
+[ISI OLEH HENRY] Wiring diagram bergambar dari perakitan fisik.
