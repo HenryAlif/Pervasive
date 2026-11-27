@@ -11,6 +11,7 @@ const navigation = [
   { label: "Equipment", icon: "32ed4.svg", path: "/equipment", match: ["/equipment"] },
   { label: "Alarms", icon: "314a5.svg", path: "/alarms", match: ["/alarms"] },
   { label: "Trends", icon: "32ed4.svg", path: "/trends", match: ["/trends"] },
+  { label: "Functional Test", icon: "bccf7.svg", path: "/functional-test", match: ["/functional-test"], roles: ["Management", "Maintenance / Reliability Engineer"] },
   { label: "Settings", icon: "5d4e2.svg", path: "/settings", match: ["/settings"] },
 ];
 
@@ -66,7 +67,7 @@ export default function AppLayout({ children, onCreateWorkOrder }) {
         </div>
 
         <nav aria-label="Main navigation">
-          {navigation.map((item) => (
+          {navigation.filter((item) => !item.roles || (user && item.roles.includes(user.role))).map((item) => (
             <button
               className={item.match.some((prefix) => location.pathname.startsWith(prefix)) ? "active" : ""}
               key={item.label}

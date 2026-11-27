@@ -100,3 +100,12 @@ Edit data lewat aplikasi (CRUD) langsung menulis ke `db.json`. Sebelum commit, j
 - **Hak akses per peran belum diterapkan.** Ketiga peran melihat dan dapat mengubah hal yang sama.
 - **Tombol Work Order belum ada.** Akan ditambahkan setelah fiturnya tersedia.
 - **Tidak ada perangkat keras.** ESP32, MQTT, dan sensor berstatus HOLD di DESC dan belum diimplementasikan.
+
+## Functional Test (halaman uji)
+
+Halaman `/functional-test` menaikkan atau menurunkan nilai pompa P-101 **secara bertahap** (satu langkah per detik) menuju target, supaya aturan alarm bisa diuji langsung di layar.
+
+- **Akses:** hanya akun Management dan Maintenance / Reliability Engineer. Server juga menolak peran lain (403), jadi tidak cukup dengan menyembunyikan menu.
+- **Yang ditulis:** setiap langkah menulis nilai ke `server/db.json`. Reset (`Reset to demo data`, atau `npm run reset-data`) mengembalikan data demo.
+- **Alarm otomatis:** alarm dibuat saat status pompa **naik** ke Warning atau Critical, satu alarm per aturan yang terpicu. Tidak dibuat ulang selama status bertahan, dan tidak dibuat saat status turun.
+- **Sumber nilai:** nilai ini hasil simulasi, bukan pembacaan sensor.

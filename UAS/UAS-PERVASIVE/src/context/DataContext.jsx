@@ -75,6 +75,13 @@ export function DataProvider({ children }) {
     setUsers((list) => list.filter((item) => item.technicianId !== technicianId));
   }
 
+  // Re-reads equipment and alarms from the server (used after Functional Test writes).
+  async function refresh() {
+    const [equipmentData, alarmsData] = await Promise.all([api.list("equipment"), api.list("alarms")]);
+    setEquipment(equipmentData);
+    setAlarms(alarmsData);
+  }
+
   async function updateSettings(patch) {
     const updated = await api.updateSettings(patch);
     setSettings(updated);
@@ -99,6 +106,7 @@ export function DataProvider({ children }) {
         updateUser,
         deleteUser,
         updateSettings,
+        refresh,
       }}
     >
       {children}

@@ -20,3 +20,21 @@ export const api = {
   getSettings: () => request("GET", "/settings"),
   updateSettings: (patch) => request("PATCH", "/settings", patch),
 };
+
+// Functional Test: the server checks the caller's role from this header.
+async function requestAs(technicianId, method, path, body) {
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers: { "Content-Type": "application/json", "X-Technician-Id": technicianId },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
+  return data;
+}
+
+export const functionalTestStep = (technicianId, key, value) =>
+  requestAs(technicianId, "POST", "/functional-test/step", { key, value });
+export const functionalTestReset = (technicianId) =>
+  requestAs(technicianId, "POST", "/functional-test/reset");
+

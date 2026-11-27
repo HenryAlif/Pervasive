@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { evaluatePump, alarmsForTransition } from "../src/utils/evaluate.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -32,6 +33,12 @@ function readBody(req) {
     });
     req.on("error", reject);
   });
+}
+
+// AL-### ids that do not collide with existing ones, even after deletions.
+function nextAlarmId(alarms) {
+  const max = alarms.reduce((m, a) => { const n = Number(String(a.id).replace(/^AL-/, "")); return Number.isFinite(n) && n > m ? n : m; }, 1000);
+  return `AL-${max + 1}`;
 }
 
 function nextId(collection, prefix) {
@@ -115,6 +122,51 @@ export default function jsonApiPlugin() {
               writeDb(db);
               return send(res, 200, db.settings);
             }
+          }
+
+          // Functional Test: advances the pump's simulated readings one step at a time.
+          // Only Management and Maintenance/Reliability Engineer may call these routes.
+          if (segments[0] === "functional-test") {
+            const technicianId = String(req.headers["x-technician-id"] || "");
+            const caller = readDb().users.find((u) => u.technicianId === technicianId);
+            const allowed = caller && (caller.role === "Management" || caller.role === "Maintenance / Reliability Engineer");
+            if (!allowed) return send(res, 403, { error: "Functional Test is limited to Management and Engineer accounts." });
+
+            if (req.method === "POST" && segments[1] === "step") {
+              const { key, value } = await readBody(req);
+              const PUMP = "P-101";
+              const allowedKeys = ["temperature", "vibration_rms", "discharge_pressure", "motor_current"];
+              if (!allowedKeys.includes(key)) return send(res, 400, { error: `unknown key "${key}"` });
+              const next = Number(value);
+              if (!Number.isFinite(next)) return send(res, 400, { error: "value must be a number" });
+              const db = readDb();
+              const pump = db.equipment.find((e) => e.id === PUMP);
+              if (!pump) return send(res, 404, { error: `${PUMP} not found` });
+              const metric = pump.detail.metrics.find((m) => m.key === key);
+              if (!metric) return send(res, 404, { error: `${PUMP} has no metric "${key}"` });
+              // Status before this change: stored from the last step, or derived from the readings.
+              const previous = pump.lastDerivedStatus ?? evaluatePump(pump).status;
+              metric.value = String(next);
+              if (key === "temperature") pump.value = String(next);
+              const derived = evaluatePump(pump);
+              pump.lastDerivedStatus = derived.status;
+              // Functional Test creates an alarm only when the status goes UP, once per transition.
+              const created = alarmsForTransition(previous, pump, new Date().toISOString());
+              for (const a of created) {
+                a.id = nextAlarmId(db.alarms);
+                db.alarms.push(a);
+              }
+              writeDb(db);
+              return send(res, 200, { key, value: next, status: derived.status, alarmsCreated: created.length });
+            }
+
+            if (req.method === "POST" && segments[1] === "reset") {
+              const seedPath = path.join(__dirname, "db.seed.json");
+              const seed = JSON.parse(fs.readFileSync(seedPath, "utf-8"));
+              writeDb(seed);
+              return send(res, 200, { ok: true });
+            }
+            return send(res, 404, { error: "Unknown functional-test route" });
           }
 
           if (segments[0] === "equipment" || segments[0] === "alarms") {

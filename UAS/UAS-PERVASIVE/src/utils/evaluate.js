@@ -56,3 +56,60 @@ export function applyDerivedStatus(equipment) {
 }
 
 export { METRIC_KEYS };
+
+const SEVERITY_RANK = { Normal: 0, Warning: 1, Critical: 2 };
+
+/**
+ * Alarm records to add when a pump's derived status moves UP to Warning or Critical.
+ * One record per rule that fired at the new level. Returns [] when the status did not go up,
+ * so holding at the same level never creates duplicates.
+ * `previousStatus` is the status before this change; `pump` is the pump with the new readings.
+ */
+export function alarmsForTransition(previousStatus, pump, now) {
+  const next = evaluatePump(pump);
+  const before = SEVERITY_RANK[previousStatus] ?? 0;
+  const after = SEVERITY_RANK[next.status] ?? 0;
+  if (!next.statusDerived || after <= before) return [];
+
+  return next.results
+    .filter((r) => r.rule && r.level !== "NORMAL")
+    .map((r) => ({
+      timestamp: now,
+      machineId: pump.id,
+      machineName: pump.name,
+      parameter: PARAMETER_LABEL[r.key] ?? r.key,
+      value: valueText(pump, r.key),
+      rule: `${r.rule} ${RULE_NAME[r.rule] ?? ""}`.trim(),
+      threshold: THRESHOLD_TEXT[r.rule] ?? "—",
+      severity: r.level === "CRITICAL" ? "Critical" : "Warning",
+      acknowledged: false,
+      ackBy: null,
+      ackTimestamp: null,
+    }));
+}
+
+const PARAMETER_LABEL = { temperature: "Temperature", vibration_rms: "Vibration", dry_running: "Dry-running" };
+const RULE_NAME = {
+  "R-01": "Bearing Warning",
+  "R-02": "Severe Overheating",
+  "R-03": "Minor Vibration",
+  "R-04": "Severe Vibration",
+  "R-05": "Dry-Running",
+};
+const THRESHOLD_TEXT = {
+  "R-01": "> 55.0 °C",
+  "R-02": "> 70.0 °C",
+  "R-03": "> 2.8 mm/s",
+  "R-04": "> 4.5 mm/s",
+  "R-05": "I > 0.8 A and P < 0.3 bar",
+};
+
+function valueText(pump, key) {
+  const m = pump.detail?.metrics?.find((x) => x.key === key);
+  if (key === "dry_running") {
+    const cur = pump.detail?.metrics?.find((x) => x.key === "motor_current");
+    const pr = pump.detail?.metrics?.find((x) => x.key === "discharge_pressure");
+    return `${cur?.value ?? "—"} A, ${pr?.value ?? "—"} bar`;
+  }
+  return m ? `${m.value} ${m.unit}` : "—";
+}

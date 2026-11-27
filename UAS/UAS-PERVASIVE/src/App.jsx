@@ -5,6 +5,7 @@ import Equipment from "./pages/Equipment.jsx";
 import EquipmentDetail from "./pages/EquipmentDetail.jsx";
 import Alarms from "./pages/Alarms.jsx";
 import Trends from "./pages/Trends.jsx";
+import FunctionalTest from "./pages/FunctionalTest.jsx";
 import Settings from "./pages/Settings.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
@@ -50,6 +51,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <Trends />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/functional-test"
+        element={
+          <ProtectedRoute>
+            <FunctionalTest />
           </ProtectedRoute>
         }
       />

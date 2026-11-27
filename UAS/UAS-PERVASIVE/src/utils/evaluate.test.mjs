@@ -80,3 +80,30 @@ test("ruleResults names the rule that fired", () => {
   assert.equal(t.rule, "R-02");
   assert.equal(t.level, "CRITICAL");
 });
+
+import { alarmsForTransition } from "./evaluate.js";
+
+test("status going up creates one alarm per fired rule with the right fields", () => {
+  const alarms = alarmsForTransition("Normal", pump({ temperature: "72" }), "2026-11-27T10:00:00Z");
+  assert.equal(alarms.length, 1);
+  assert.equal(alarms[0].severity, "Critical");
+  assert.equal(alarms[0].rule, "R-02 Severe Overheating");
+  assert.equal(alarms[0].threshold, "> 70.0 °C");
+  assert.equal(alarms[0].acknowledged, false);
+  assert.equal(alarms[0].machineId, "P-101");
+});
+
+test("holding at the same level creates nothing (no duplicates)", () => {
+  assert.deepEqual(alarmsForTransition("Critical", pump({ temperature: "72" }), "t"), []);
+});
+
+test("a downward move creates nothing", () => {
+  assert.deepEqual(alarmsForTransition("Critical", pump({ temperature: "42" }), "t"), []);
+});
+
+test("Normal to Warning creates a warning alarm", () => {
+  const a = alarmsForTransition("Normal", pump({ temperature: "60" }), "t");
+  assert.equal(a.length, 1);
+  assert.equal(a[0].severity, "Warning");
+  assert.equal(a[0].rule, "R-01 Bearing Warning");
+});
