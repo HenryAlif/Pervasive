@@ -107,19 +107,24 @@
 .dashboard-header .kpi {
   flex: 1;
   min-width: 0;
-  padding: 8px 6px;
 }
 
-/* The header column is narrow (280px) at tablet widths; keep the four KPI
-   labels on one line by tightening tracking instead of wrapping them. */
-.dashboard-header .kpi span {
-  font-size: 10px;
-  letter-spacing: 0;
-  white-space: nowrap;
-}
+/* Only when the header column is narrow (about 1400px and below) do the four KPI
+   tiles tighten, so the labels stay on one line. On wide screens they keep full size. */
+@media (max-width: 1400px) {
+  .dashboard-header .kpi {
+    padding: 8px 6px;
+  }
 
-.dashboard-header .kpi strong {
-  font-size: 18px;
+  .dashboard-header .kpi span {
+    font-size: 10px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .dashboard-header .kpi strong {
+    font-size: 18px;
+  }
 }
 
 .dashboard-layout {
@@ -313,7 +318,7 @@
 }
 
 .alarms-panel {
-  min-height: 667px;
+  min-height: 0;
   overflow: hidden;
   border: 1px solid rgb(200 196 218 / 30%);
   border-radius: 12px;

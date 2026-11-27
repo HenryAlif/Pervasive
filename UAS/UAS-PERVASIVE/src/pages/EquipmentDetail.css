@@ -351,9 +351,7 @@
     line-height: 30px;
   }
 
-  .metric-grid,
-  .gauge-grid,
-  .pump-schematic-grid {
+  .metric-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -401,4 +399,50 @@
 .rule-chip.rule-none {
   background: #e6f7ef;
   color: #0f7a46;
+}
+
+/* Status badge and rule chips share one block, aligned to the title's vertical center. */
+.detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 50%;
+  margin-left: auto;
+}
+
+.detail-badges .rule-chips {
+  margin-top: 0;
+}
+
+@media (max-width: 768px) {
+  /* Phones: back button and title on one row, badges on their own row below the title. */
+  .detail-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 10px;
+  }
+
+  .detail-title {
+    min-width: 0;
+  }
+
+  .detail-badges {
+    grid-column: 1 / -1;
+    max-width: none;
+    justify-content: flex-start;
+    margin-left: 0;
+    width: auto;
+  }
+}
+
+/* Pump gauges stay two-up on tablets; only phones need one column. */
+@media (max-width: 480px) {
+  .gauge-grid,
+  .pump-schematic-grid {
+    grid-template-columns: 1fr;
+  }
 }

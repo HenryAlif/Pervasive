@@ -123,6 +123,7 @@ export default function EquipmentDetail() {
           </h1>
           <p>{item.detail.zone}</p>
         </div>
+        <div className="detail-badges">
         <span className={`status-pill pill-${item.status.toLowerCase()}`}>{item.status}</span>
         {isPump && item.ruleResults && (
           <div className="rule-chips" aria-label="Triggered rules">
@@ -139,6 +140,7 @@ export default function EquipmentDetail() {
             )}
           </div>
         )}
+        </div>
       </header>
 
       <div className="detail-layout">

@@ -280,6 +280,17 @@ button {
     box-shadow: 20px 0 50px rgb(24 28 33 / 18%);
   }
 
+  /* Hidden sidebar must not keep text laid out on the page (the profile was leaking into content). */
+  .sidebar:not(.sidebar-open) {
+    visibility: hidden;
+  }
+
+  .profile strong,
+  .profile small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .sidebar-backdrop {
     position: fixed;
     inset: 0;
