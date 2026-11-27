@@ -124,6 +124,21 @@ export default function EquipmentDetail() {
           <p>{item.detail.zone}</p>
         </div>
         <span className={`status-pill pill-${item.status.toLowerCase()}`}>{item.status}</span>
+        {isPump && item.ruleResults && (
+          <div className="rule-chips" aria-label="Triggered rules">
+            {item.ruleResults.filter((r) => r.rule).length === 0 ? (
+              <span className="rule-chip rule-none">No rule triggered</span>
+            ) : (
+              item.ruleResults
+                .filter((r) => r.rule)
+                .map((r) => (
+                  <span key={r.rule} className={`rule-chip rule-${String(r.level).toLowerCase()}`}>
+                    {r.rule} · {r.level}
+                  </span>
+                ))
+            )}
+          </div>
+        )}
       </header>
 
       <div className="detail-layout">

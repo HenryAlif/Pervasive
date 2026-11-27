@@ -25,6 +25,7 @@ function toFormState(item) {
     name: item.name,
     zone: item.detail?.zone ?? "",
     status: item.status,
+    statusDerived: Boolean(item.statusDerived),
     metric: item.metric,
     value: item.value,
     unit: item.unit,
@@ -177,6 +178,7 @@ export default function Equipment() {
               Status
               <select
                 value={form.status}
+                disabled={form.statusDerived}
                 onChange={(event) => setForm((f) => ({ ...f, status: event.target.value }))}
               >
                 {STATUS_OPTIONS.map((status) => (
@@ -185,6 +187,7 @@ export default function Equipment() {
                   </option>
                 ))}
               </select>
+              {form.statusDerived && <small className="status-note">Computed from readings — edit the readings, not the status.</small>}
             </label>
             <label>
               Metric label

@@ -27,7 +27,7 @@ Alur yang dirancang untuk setiap paket data:
 6. Jika level naik dibandingkan status sebelumnya, catat alarm baru dengan rule, nilai, dan threshold.
 7. Kirim status terbaru ke HMI.
 
-Gambar 6.1 menunjukkan alur evaluasi lengkap. Kotak hijau adalah logika yang sudah diimplementasikan dan diuji (`src/utils/rules.js`); kotak putih putus-putus adalah rancangan yang belum terhubung ke aliran data.
+Gambar 6.1 menunjukkan alur evaluasi lengkap. Kotak hijau adalah logika yang sudah diimplementasikan dan diuji (`src/utils/rules.js`) dan sudah dipakai untuk status pompa P-101; kotak putih putus-putus adalah rancangan yang belum terhubung ke aliran sensor.
 
 ![Gambar 6.1 — Flowchart monitoring per paket telemetri](diagram/flowchart-monitoring.png)
 

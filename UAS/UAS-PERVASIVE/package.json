@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test src/utils/*.test.mjs",
-    "reset-data": "node -e \"require('fs').copyFileSync('server/db.seed.json','server/db.json');console.log('db.json reset from db.seed.json')\""
+    "reset-data": "node -e \"require('fs').copyFileSync('server/db.seed.json','server/db.json');console.log('db.json reset from db.seed.json')\"",
+    "set-reading": "node scripts/set-reading.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

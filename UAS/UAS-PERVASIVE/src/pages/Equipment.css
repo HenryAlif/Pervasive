@@ -114,3 +114,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+.status-note {
+  display: block;
+  margin-top: 4px;
+  color: #777589;
+  font-size: 11px;
+}

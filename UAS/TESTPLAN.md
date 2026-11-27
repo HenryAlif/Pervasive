@@ -17,9 +17,9 @@ Sebelum mencoba langkah apa pun yang mengubah data, jalankan `npm run reset-data
 | ID | Skenario | Status |
 |---|---|---|
 | TC-01 | Operasi normal | Sebagian — status Normal tampil; sensor dan grafik real-time belum |
-| TC-02 | Uji overheating | Menunggu simulator/hardware |
-| TC-03 | Uji abnormal vibration | Menunggu simulator/hardware |
-| TC-04 | Uji dry-running | Menunggu simulator/hardware |
+| TC-02 | Uji overheating | Sebagian: aturan R-01/R-02 terbukti sampai layar dengan nilai manual (`set-reading`); sensor belum |
+| TC-03 | Uji abnormal vibration | Sebagian: aturan R-03/R-04 terbukti sampai layar dengan nilai manual; sensor belum |
+| TC-04 | Uji dry-running | Sebagian: aturan R-05 terbukti sampai layar dengan nilai manual; sensor belum |
 | TC-05 | Uji koneksi putus | Menunggu simulator/hardware |
 | TC-06 | Uji pemulihan jaringan | Menunggu simulator/hardware |
 | TC-07 | Uji acknowledgment | Bisa didemokan |

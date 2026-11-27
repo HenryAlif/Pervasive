@@ -36,11 +36,13 @@ Plugin middleware menyediakan endpoint REST sederhana untuk `login`, `users`, `s
 - **Tidak ada:** `GET` satu item, autentikasi token, pembatasan akses per peran.
 - Hanya aktif pada mode pengembangan (`npm run dev`); build produksi tidak menyertakan API.
 
-### 5.2.3 Logika monitoring — 🟡 didefinisikan dan diuji, belum terhubung
+### 5.2.3 Logika monitoring — 🟡 terhubung untuk pompa, sebagian
 
 Aturan R-01 s.d. R-04 diimplementasikan sebagai fungsi murni di `src/utils/rules.js`: setiap fungsi menerima nilai dan mengembalikan level (NORMAL, WARNING, CRITICAL, atau ONLINE/STALE) beserta kode aturan. Fungsi ini diuji dengan 19 kasus uji (`npm test`), termasuk batas tepat 55.0 °C, 70.0 °C, 2.8 mm/s, 4.5 mm/s, dan 10 detik.
 
-**Yang belum dilakukan:** fungsi ini belum dipanggil oleh aplikasi. Status mesin pada data demonstrasi masih ditulis manual, bukan dihitung dari nilai. Menghubungkan fungsi ini ke aliran data adalah pekerjaan yang bergantung pada jalur data di Bab 5.4.
+**Yang sudah terhubung:** status **P-101 (pompa)** dihitung dari nilainya di setiap tampilan: kartu Dashboard, KPI, badge, warna sparkline, dan halaman Detail (chip aturan yang terpicu). Fungsi di  memanggil aturan di  dan dites (29 tes lolos). Nilai pompa diubah lewat , dan nilai itu **manual**, bukan dari sensor.
+
+**Yang belum:** (a) syarat durasi R-01 (≥ 3 s) dan R-02 (≥ 2 s), karena tidak ada deret waktu; (b) R-06 (komunikasi), karena belum ada waktu paket terakhir; (c) mesin non-pompa (G-01, CH-01, M-301, C-201, CV-02) tetap status manual, karena DESC hanya mendefinisikan aturan untuk pompa. Menyambungkan aliran sensor ke fungsi ini adalah pekerjaan di Bab 5.4.
 
 ### 5.2.4 Pengujian otomatis — ✅
 

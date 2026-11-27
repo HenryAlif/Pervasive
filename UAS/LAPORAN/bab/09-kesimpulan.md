@@ -6,7 +6,7 @@ Keterbatasan dicatat secara eksplisit agar hasil laporan tidak dibaca melampaui 
 
 1. **Tidak ada perangkat keras.** Sensor, ESP32, dan jalur komunikasi MQTT belum dirakit atau diimplementasikan. Lapisan sensing, edge, dan komunikasi (Bab 3.1) berstatus rancangan.
 2. **Data statis.** Seluruh nilai pada aplikasi berasal dari berkas demonstrasi. Nilai tidak berubah sendiri, sehingga latensi sensor-ke-layar tidak dapat diukur (NFR-1).
-3. **Logika aturan belum terhubung.** Fungsi R-01 s.d. R-04 teruji sebagai fungsi, tetapi status mesin pada data demonstrasi ditulis manual dan dapat bertentangan dengan nilainya.
+3. **Logika aturan terhubung hanya untuk pompa, dan nilainya manual.** Status P-101 dihitung dari nilainya, tetapi nilai itu disuntik lewat `set-reading`, bukan dari sensor. Syarat durasi dan R-06 belum ditegakkan, dan mesin non-pompa tetap status manual.
 4. **Sinkronisasi real-time belum ada.** Perubahan di satu perangkat baru terlihat di perangkat lain setelah muat ulang.
 5. **Keamanan belum diterapkan.** Password disimpan dalam bentuk teks biasa, API tidak memerlukan autentikasi, dan hak akses tidak dibedakan per peran. Aplikasi hanya aman digunakan pada jaringan tertutup dan untuk keperluan demonstrasi.
 6. **Pengujian skenario terbatas.** Dari delapan skenario, empat belum diuji karena bergantung pada perangkat keras (Bab 7.5).
