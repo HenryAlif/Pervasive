@@ -1,55 +1,58 @@
 # BAB 6 — LOGIKA MONITORING DAN ALARM
 
-Bab ini menjelaskan alur evaluasi kondisi dan alarm. Logika ini **didefinisikan dan diuji sebagai fungsi terpisah** (Bab 5.2.3). Belum terhubung ke aliran data sensor.
+Bab ini menjelaskan alur evaluasi kondisi dan alarm yang **sudah berjalan** untuk pompa P-101. Logika ini dipisah menjadi fungsi murni yang diuji (`src/utils/evaluate.js`, `src/utils/duration.js`) dan dipakai oleh engine di server (`server/engine.js`).
 
 ## 6.1 Matriks Aturan
 
-| Rule | Kondisi | Level | Respons yang dirancang |
-|---|---|---|---|
-| R-01 | T > 55.0 °C (≥ 3 s) | WARNING | Banner kuning, pencatatan event; operator menjadwalkan pengecekan lubrikasi |
-| R-02 | T > 70.0 °C (≥ 2 s) | CRITICAL | Indikator merah berkedip; operator wajib acknowledge dan inspeksi |
-| R-03 | V_RMS > 2.8 mm/s | WARNING | Peringatan pada grafik vibrasi; indikasi awal unbalance |
-| R-04 | V_RMS > 4.5 mm/s | CRITICAL | Banner darurat, log kritis; risiko kegagalan bearing |
-| R-05 | I > 0.8 A **dan** P < 0.3 bar | CRITICAL (DRY_RUNNING) | Alarm prioritas tertinggi; indikasi kehilangan fluida hisap |
-| R-06 | Data terakhir > 10 s | OFFLINE (STALE) | Status koneksi terputus; status aktif dinonaktifkan sementara |
+| Rule | Kondisi | Level | Durasi | Respons yang dirancang |
+|---|---|---|---|---|
+| R-01 | T > 55.0 °C | WARNING | ≥ 3 s | Banner kuning, pencatatan event; operator menjadwalkan pengecekan lubrikasi |
+| R-02 | T > 70.0 °C | CRITICAL | ≥ 2 s | Indikator merah; operator wajib mengakui dan memeriksa |
+| R-03 | V_RMS > 2.8 mm/s | WARNING | langsung | Peringatan pada grafik vibrasi |
+| R-04 | V_RMS > 4.5 mm/s | CRITICAL | langsung | Banner darurat, log kritis; risiko kegagalan bearing |
+| R-05 | I > 0.8 A **dan** P < 0.3 bar | CRITICAL (DRY_RUNNING) | langsung | Alarm prioritas tertinggi; indikasi kehilangan fluida hisap |
+| R-06 | Tidak ada data > 10 s | STALE | — | Status koneksi terputus; alarm Warning satu kali |
 
-Batas dalam tabel bersifat **eksklusif di sisi "lebih dari"**: nilai tepat 55.0 °C masih NORMAL, dan nilai tepat 10 detik masih ONLINE. Perilaku batas ini diuji secara eksplisit.
+**Catatan durasi.** DESC menetapkan durasi hanya untuk R-01 dan R-02. R-03 sampai R-05 dihitung dari pembacaan pertama yang memenuhi syarat.
+
+**Catatan R-06.** DESC menyebut status OFFLINE dengan severity yang tidak ada di log alarm (hanya Warning dan Critical). Alarm R-06 dicatat sebagai **Warning**, dan status koneksi tetap ditampilkan sebagai STALE.
+
+Batas bersifat eksklusif di sisi "lebih dari": tepat 55.0 °C masih NORMAL, dan tepat 10 detik masih ONLINE. Perilaku batas ini diuji.
 
 ## 6.2 Alur Evaluasi
 
-Alur yang dirancang untuk setiap paket data:
+Alur ini berjalan untuk setiap pembacaan (dari sumber apa pun):
 
-1. Terima paket dengan `timestamp`, `device_id`, dan metrik.
-2. Hitung selisih waktu terhadap paket sebelumnya; jika > 10 s, tetapkan OFFLINE (R-06) dan berhenti.
-3. Evaluasi R-01 dan R-02 pada temperatur, R-03 dan R-04 pada getaran.
-4. Evaluasi R-05 dengan menggabungkan arus dan tekanan.
-5. Ambil level terburuk (CRITICAL > WARNING > NORMAL) sebagai status mesin.
-6. Jika level naik dibandingkan status sebelumnya, catat alarm baru dengan rule, nilai, dan threshold.
-7. Kirim status terbaru ke HMI.
+1. Terima pembacaan dengan timestamp sensor dan metrik. Pembacaan di luar rentang ditolak.
+2. Evaluasi R-01 dan R-02 pada temperatur, R-03 dan R-04 pada getaran, serta R-05 dari arus dan tekanan.
+3. Untuk R-01 dan R-02, bandingkan dengan penghitung durasi. Pembacaan yang kembali normal mengulang penghitung dari nol.
+4. Ambil level terburuk dari aturan yang sudah memenuhi syarat (CRITICAL > WARNING > NORMAL) sebagai status pompa.
+5. Untuk setiap aturan yang **baru** aktif, buat satu alarm, kecuali alarm yang sama belum diakui.
+6. Simpan status, nilai, dan alarm. Browser membaca hasilnya melalui API.
 
-Gambar 6.1 menunjukkan alur evaluasi lengkap. Kotak hijau adalah logika yang sudah diimplementasikan dan diuji (`src/utils/rules.js`) dan sudah dipakai untuk status pompa P-101; kotak putih putus-putus adalah rancangan yang belum terhubung ke aliran sensor.
+Pengatur waktu R-06 berjalan setiap detik di server. Jika tidak ada pembacaan lebih dari 10 detik, pompa ditandai STALE dan alarm R-06 dibuat satu kali. Pembacaan baru mengembalikannya ke ONLINE.
 
-![Gambar 6.1 — Flowchart monitoring per paket telemetri](diagram/flowchart-monitoring.png)
+Gambar 6.1 menunjukkan alur ini. Gambar 6.2 menunjukkan status konektivitas.
 
-Gambar 6.2 menunjukkan status konektivitas yang ditentukan oleh R-06.
+![Gambar 6.1 — Flowchart monitoring per pembacaan](diagram/flowchart-monitoring.png)
 
 ![Gambar 6.2 — Diagram status konektivitas](diagram/state-konektivitas.png)
 
-**Langkah 1–7 di atas adalah rancangan.** Fungsi evaluasi untuk langkah 3–5 sudah ada dan diuji (`src/utils/rules.js`, `worstLevel`). Langkah 1, 2, 6, dan 7 belum diimplementasikan karena bergantung pada jalur data (Bab 5.4).
-
 ## 6.3 Contoh Event
 
-Contoh berikut diambil dari data demonstrasi (`server/db.json`). Data ini bukan hasil pengukuran sensor.
+Contoh di bawah berasal dari pengujian simulator (Bab 7.5), bukan dari sensor.
 
-| ID | Waktu | Mesin | Parameter | Nilai | Rule | Threshold | Severity | Acknowledged |
-|---|---|---|---|---|---|---|---|---|
-| AL-1001 | 25 Nov 2026, 08:24 | M-301 Motor | Vibration | 6.8 mm/s | — | — | Critical | Belum |
-| AL-1002 | 24 Nov 2026, 14:10 | P-101 Pump | Temperature | 61 °C | R-01 Bearing Warning | > 55.0 °C | Warning | Belum |
+| Alarm | Waktu sensor | Mesin | Nilai | Rule | Severity | Keterangan |
+|---|---|---|---|---|---|---|
+| (simulasi) | t = 3.5 s | P-101 | 60 °C | R-01 Bearing Warning | Warning | Dibuat setelah 3 s di atas 55 °C |
+| (simulasi) | t = 2.5 s | P-101 | 75 °C | R-02 Severe Overheating | Critical | Dibuat setelah 2 s di atas 70 °C |
+| (simulasi) | t = 11.1 s tanpa data | P-101 | — | R-06 Communication Loss | Warning | Status STALE |
 
-Catatan: field `rule` dan `threshold` pada AL-1001 berisi "—" karena data demonstrasi itu dibuat sebelum aturan diterapkan. Ini ditulis apa adanya.
+Data demonstrasi di `db.json` juga memuat alarm buatan tangan (AL-1001 sampai AL-1008). Alarm itu tidak punya sumber dan tidak mengikuti aturan, dan ditampilkan apa adanya.
 
 ## 6.4 Keterbatasan
 
-- Status mesin pada data demonstrasi tidak konsisten dengan nilainya. Contoh: G-01 berstatus Normal padahal tekanannya 0.8 bar dan ada alarm Critical pada log. Status ini ditulis manual.
-- Alarm dibuat melalui antarmuka (manual), bukan oleh sistem.
-- Tidak ada pencatatan histeresis (status yang berulang naik-turun di sekitar batas belum ditangani).
+- Waktu yang dipakai untuk durasi adalah timestamp yang dikirim perangkat. Jika jam perangkat salah, durasi ikut salah. Perangkat belum diuji.
+- Tidak ada histeresis: nilai yang naik-turun di sekitar batas dapat membuat status berkedip. Ini belum ditangani.
+- Alarm buatan tangan dan data demonstrasi tidak mengikuti aturan. Status mesin non-pompa (G-01, CH-01, M-301, C-201, CV-02) tetap ditulis manual karena DESC hanya mendefinisikan aturan untuk pompa.
+- Satu mesin (P-101) yang dipantau engine; aturan untuk mesin lain belum ada.

@@ -1,0 +1,78 @@
+[
+  {
+    "name": "TC-02a: 60 °C held 0–3.5 s",
+    "rows": [
+      {
+        "sensorS": 0,
+        "status": "Normal",
+        "connectivity": "ONLINE",
+        "alarms": []
+      },
+      {
+        "sensorS": 2.5,
+        "status": "Normal",
+        "connectivity": "ONLINE",
+        "alarms": []
+      },
+      {
+        "sensorS": 3.5,
+        "status": "Warning",
+        "connectivity": "ONLINE",
+        "alarms": [
+          "R-01"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "TC-02b: 75 °C held 0–2.5 s",
+    "rows": [
+      {
+        "sensorS": 0,
+        "status": "Normal",
+        "connectivity": "ONLINE",
+        "alarms": []
+      },
+      {
+        "sensorS": 1.5,
+        "status": "Normal",
+        "connectivity": "ONLINE",
+        "alarms": []
+      },
+      {
+        "sensorS": 2.5,
+        "status": "Critical",
+        "connectivity": "ONLINE",
+        "alarms": [
+          "R-02"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "TC-03: vibration 5.0 mm/s",
+    "rows": [
+      {
+        "sensorS": 0,
+        "status": "Critical",
+        "connectivity": "ONLINE",
+        "alarms": [
+          "R-04"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "TC-04: 0.2 bar with 1.0 A",
+    "rows": [
+      {
+        "sensorS": 0,
+        "status": "Critical",
+        "connectivity": "ONLINE",
+        "alarms": [
+          "R-05"
+        ]
+      }
+    ]
+  }
+]

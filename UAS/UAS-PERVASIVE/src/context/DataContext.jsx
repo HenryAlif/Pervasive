@@ -1,14 +1,14 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { api } from "../api.js";
-import { applyDerivedStatus } from "../utils/evaluate.js";
 import { useAuth } from "./AuthContext.jsx";
 
 const DataContext = createContext(null);
 
 export function DataProvider({ children }) {
   const [rawEquipment, setEquipment] = useState([]);
-  // Pump status is derived from its readings (rules R-01..R-05). Writes still go to raw data.
-  const equipment = useMemo(() => applyDerivedStatus(rawEquipment), [rawEquipment]);
+  // Pump status is decided by the server engine (rules R-01..R-06, with duration). The browser
+  // shows what the server stored and does not recompute it, because it cannot apply durations.
+  const equipment = rawEquipment;
   const [alarms, setAlarms] = useState([]);
   const [users, setUsers] = useState([]);
   const [settings, setSettings] = useState({ companyName: "MAJU TEKNIK" });

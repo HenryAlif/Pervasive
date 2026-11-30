@@ -2,7 +2,7 @@
 
 ## 4.1 Dasar Perancangan
 
-HMI dirancang di Figma (tautan desain dan prototipe pada Lampiran A), kemudian diimplementasikan sebagai aplikasi web. Perancangan berpusat pada tiga kebutuhan stakeholder (Bab 2.1): status cepat untuk operator, grafik tren untuk engineer, dan ringkasan untuk manajemen.
+HMI dirancang di Figma (tautan desain dan prototipe pada Lampiran A, [ISI OLEH HENRY]), kemudian diimplementasikan sebagai aplikasi web. Perancangan berpusat pada tiga kebutuhan stakeholder (Bab 2.1): status cepat untuk operator, grafik tren untuk engineer, dan ringkasan untuk manajemen.
 
 Keputusan desain utama:
 
@@ -37,13 +37,13 @@ Perbedaan antara desain awal dan aplikasi yang dibangun dicatat terbuka beserta 
 
 ## 4.4 Responsivitas
 
-Layout berubah pada dua titik henti: di bawah 1050 px halaman detail menjadi satu kolom, dan di bawah 768 px navigasi serta kartu menyesuaikan lebar layar. Pengukuran pada lebar 420, 768, 900, 1100, dan 1400 px menunjukkan tidak ada elemen yang melebihi lebar layar dan kolom KPI tetap sejajar dengan panel alarm. Bukti pengukuran ada pada Lampiran B.
+Layout berubah pada dua titik henti: di bawah 1050 px halaman detail menjadi satu kolom, dan di bawah 768 px navigasi serta kartu menyesuaikan lebar layar. Pengukuran pada lebar 420, 768, 900, 1100, dan 1400 px menunjukkan tidak ada elemen yang melebihi lebar layar dan kolom KPI tetap sejajar dengan panel alarm. Bukti pengukuran ada pada Bab 7.4 dan berkas di folder `evidence/`.
 
 ## 4.5 Keterbatasan Tampilan
 
-- Data pada seluruh halaman bersifat statis: nilai tidak berubah sendiri dan tidak mengikuti sensor.
-- Status konektivitas (ONLINE/OFFLINE/STALE) ditampilkan dari data, bukan dideteksi dari waktu data terakhir.
-- Sinkronisasi real-time antar perangkat belum ada: perubahan di satu perangkat baru terlihat di perangkat lain setelah halaman dimuat ulang.
-- Tidak ada pembatasan tampilan per peran; ketiga akun demonstrasi melihat halaman yang sama.
+- Nilai pompa berasal dari pembacaan engine (simulator atau MQTT). Mesin lain tetap data demonstrasi yang statis.
+- Status konektivitas P-101 (ONLINE/STALE) dihitung dari waktu data terakhir (R-06). Mesin lain tidak memiliki data waktu.
+- Sinkronisasi antar perangkat memakai polling setiap 2 detik (tidak ada push). Perubahan terlihat di perangkat lain dalam jeda itu.
+- Pembatasan per peran diterapkan: Operator tidak melihat Functional Test dan Device Link, serta tidak dapat menambah akun. Management tidak dapat mengakui alarm (Bab 2.1).
 
 > [ISI OLEH HENRY] Tambahkan hasil usability test sederhana (bila ada) atau alasan usability tambahan dari desain Figma.

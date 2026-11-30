@@ -25,7 +25,8 @@ Berdasarkan kondisi tersebut, dibutuhkan sistem monitoring yang berbasis *Pervas
 
 - **Objek:** pompa sentrifugal industri (P-101 pada sistem ini). Sistem juga memuat lima peralatan lain sebagai data pendukung tampilan multi-mesin: G-01 Genset, CH-01 Chiller, M-301 Motor, C-201 Compressor, dan CV-02 Conveyor.
 - **Parameter pompa:** temperatur bearing/casing, RMS kecepatan getaran, tekanan discharge, dan arus motor.
-- **Di luar ruang lingkup versi ini:** komunikasi MQTT dan perangkat ESP32 (dirancang, belum diimplementasikan), serta integrasi dengan sistem ERP.
+- **Di dalam ruang lingkup:** komunikasi MQTT dan COM port diimplementasikan dan diuji dengan simulator; durasi dan alarm pompa diterapkan dari pembacaan.
+- **Di luar ruang lingkup versi ini:** perangkat ESP32 dan sensor fisik (dirancang, belum dirakit), serta integrasi dengan sistem ERP.
 
 ## 1.4 Sistematika Penulisan
 

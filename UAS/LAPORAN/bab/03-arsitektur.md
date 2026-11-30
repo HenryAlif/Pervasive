@@ -7,9 +7,9 @@
 | Lapis | Komponen | Fungsi | Status |
 |---|---|---|---|
 | 1. Sensing | Sensor DS18B20 (temperatur), MPU6050 (getaran), sensor tekanan dan arus (atau simulasi) | Pembacaan parameter fisik pompa | ⏸ Rancangan |
-| 2. Edge computing | Mikrokontroler ESP32 | Sampling 1 Hz, hitung RMS getaran, kemas data JSON | ⏸ Rancangan |
-| 3. Komunikasi | MQTT over Wi-Fi dengan broker Mosquitto, Last Will and Testament | Transport telemetri dan status perangkat | ⏸ Rancangan |
-| 4. Backend dan analitik | Node.js: subscriber MQTT, rules engine, penyimpanan, WebSocket | Evaluasi aturan, penyimpanan, distribusi data | 🟡 Sebagian: penyimpanan dan API REST ada sebagai JSON; MQTT dan rules engine belum ada |
+| 2. Edge computing | Mikrokontroler ESP32 | Sampling 1 Hz, hitung RMS getaran, kemas data JSON | ⏸ Rancangan (firmware belum ditulis) |
+| 3. Komunikasi | MQTT dengan broker (Aedes tertanam untuk uji; Mosquitto dapat dipakai), Last Will and Testament; COM port sebagai jalur alternatif | Transport telemetri dan status perangkat | ✅ diuji dengan simulator (Bab 5.2.5) |
+| 4. Backend dan analitik | Node.js: subscriber MQTT, engine aturan, penyimpanan, API | Evaluasi aturan dan durasi, alarm, penyimpanan, distribusi data | ✅ berjalan; WebSocket belum (sinkronisasi dengan polling 2 detik) |
 | 5. Aplikasi HMI | Web app React (Vite): Dashboard, Detail, Trends, Alarms | Tampilan dan interaksi pengguna | ✅ Berjalan |
 
 ## 3.2 Alur Data (DFD)
@@ -21,13 +21,13 @@
 [Backend] --(REST / WebSocket)--> [HMI web: desktop dan smartphone]
 ```
 
-> Hanya panah terakhir (backend ke HMI) yang berjalan dalam bentuk sederhana, dengan data statis. Bagian lain adalah rancangan.
+> Panah dari broker ke backend dan dari backend ke HMI berjalan. Sensor fisik dan ESP32 belum ada; pembacaan dikirim oleh simulator melalui MQTT.
 
 ## 3.3 Skema Pesan
 
-Topik telemetri `iiot/pump01/telemetry` (rancangan) memuat `device_id`, `timestamp` (ISO 8601), `status`, dan `metrics` (temperature, vibration_rms, discharge_pressure, motor_current). Field `data_source` menandai `PHYSICAL_SENSOR` atau `SIMULATED` untuk tiap metrik.
+Topik telemetri `iiot/pump01/telemetry` (**berjalan**) memuat `device_id`, `timestamp` (ISO 8601, waktu sensor), dan `metrics` (temperature, vibration_rms, discharge_pressure, motor_current). Field opsional `data_source` dapat menandai `PHYSICAL_SENSOR` atau `SIMULATED` untuk tiap metrik; nilainya diterima dan divalidasi, tetapi **belum ditampilkan** di antarmuka. Field `status` tidak dipakai: status dihitung server dari nilai.
 
-Topik alarm `iiot/pump01/alarm` (rancangan) memuat `alarm_id`, `rule_triggered`, `severity`, `parameter`, `trigger_value`, `threshold`, dan status acknowledge.
+Topik alarm `iiot/pump01/alarm` (**belum diimplementasikan**: alarm disimpan di server dan tidak dipublikasikan ke MQTT) memuat `alarm_id`, `rule_triggered`, `severity`, `parameter`, `trigger_value`, `threshold`, dan status acknowledge.
 
 Topik status `iiot/pump01/status` memakai LWT: `{"connectivity": "OFFLINE"}` saat koneksi putus dan `{"connectivity": "ONLINE"}` saat pulih.
 
@@ -64,11 +64,26 @@ Keputusan desain yang dicatat:
 - **Constraint** mencegah data tidak konsisten: status dan severity terbatas pada nilai yang diizinkan, acknowledge harus mencantumkan siapa yang mengakui, dan alarm tidak boleh merujuk mesin atau aturan yang tidak ada.
 - **Foreign key tidak aktif secara default** di SQLite dan berlaku per koneksi. Setiap sesi harus menjalankan `PRAGMA foreign_keys = ON;`. Ini telah diuji: dengan PRAGMA aktif, 14 uji (11 penolakan, 3 penerimaan) lolos.
 
-## 3.7 Diagram Sambungan Hardware
+## 3.7 Skema Wiring dan Diagram Sambungan Hardware
 
-Gambar 3.3 adalah **diagram blok** sambungan ESP32 berdasarkan pin pada DESC 2.4. Ini bukan skema kelistrikan: nilai resistor, rel daya, dan pin-out modul harus diperiksa langsung pada perangkat.
+Gambar 3.3 adalah **skema wiring rancangan** untuk lima sensor pada ESP32 (pin dari DESC 2.4). Gambar 3.4 adalah diagram blok sambungan yang sama. Keduanya **belum divalidasi** pada perangkat: nilai pembagi dihitung, bukan diukur, dan modul transduser serta ACS712 belum dipilih.
 
-![Gambar 3.3 — Diagram blok sambungan ESP32 (rancangan)](diagram/koneksi-hardware.png)
+Perhitungan pembagi tegangan untuk GPIO 34 dan 35 (ADC ESP32 dibatasi sekitar 3.3 V):
+
+- Pembagi R1 = 10 kΩ (atas) dan R2 = 20 kΩ (bawah), rasio 2/3.
+- Keluaran transduser 0.5–4.5 V menjadi 0.33–3.00 V di ADC. Aman.
+- Keluaran 5.0 V menjadi 3.33 V, sedikit melampaui batas. Jika transduser dapat mencapai 5 V, nilai pembagi perlu dikoreksi.
+- Impedansi sumber yang dilihat ADC sekitar 6.7 kΩ. Kapasitor 100 nF ke GND di pin ADC menstabilkan pembacaan.
+
+![Gambar 3.3 — Skema wiring ESP32 (rancangan, belum divalidasi)](diagram/wiring-skema.png)
+
+> [PERLU DICEK HENRY] Kaki bawah pembagi ACS712 (R2 20 kΩ ke GND) belum digambar, karena bergantung pada modul ACS712 yang dipakai. Jalur arus AC motor tidak boleh disambung langsung ke ESP32; gunakan modul sensor arus yang berisolasi.
+
+
+
+Gambar 3.4 adalah **diagram blok** sambungan ESP32 berdasarkan pin pada DESC 2.4. Ini bukan skema kelistrikan: nilai resistor, rel daya, dan pin-out modul harus diperiksa langsung pada perangkat.
+
+![Gambar 3.4 — Diagram blok sambungan ESP32 (rancangan)](diagram/koneksi-hardware.png)
 
 > [PERLU DICEK HENRY] Pin GPIO 34 dan 35 adalah masukan ADC dengan batas 3,3 V. Keluaran transduser tekanan dan ACS712 dapat melebihi batas itu, sehingga mungkin perlu pembagi tegangan. Modul yang dipakai belum ditetapkan di DESC.
 

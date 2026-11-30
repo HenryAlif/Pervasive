@@ -6,56 +6,76 @@ Bab ini melaporkan **apa yang benar-benar diimplementasikan**. Setiap bagian dib
 
 | Komponen | Versi / keterangan |
 |---|---|
-| Runtime | Node.js (LTS terbaru) |
+| Runtime | Node.js 24 |
 | Build tool | Vite 5 |
 | Framework UI | React 18, React Router 6 |
-| Penyimpanan data | Berkas JSON (`server/db.json`) melalui plugin middleware Vite |
+| Penyimpanan data | Berkas JSON (`server/db.json`), ditulis atomik melalui berkas sementara lalu *rename* |
+| Broker MQTT uji | Aedes 1.x (tertanam, JavaScript murni) |
+| Klien MQTT | `mqtt` 5.x |
+| Port serial | `serialport` 13.x |
 | Pengujian | `node:test` (tanpa dependensi tambahan) |
-| Desain | Figma (lihat Lampiran A) |
 
 ## 5.2 Perangkat Lunak
 
 ### 5.2.1 Aplikasi HMI — ✅ berjalan
 
-Aplikasi web satu halaman dengan enam rute (Bab 4.2). Seluruh halaman dapat dibuka dan dioperasikan dengan data demonstrasi.
+Aplikasi web satu halaman dengan delapan rute: Login, Dashboard, Equipment (dan Detail), Alarms, Trends, Functional Test, Device Link, dan Settings. Setiap rute yang memerlukan izin dilindungi di sisi klien dan sisi server (Bab 5.2.2).
 
-Fitur yang diimplementasikan dan dapat diverifikasi di aplikasi:
+### 5.2.2 Autentikasi dan hak akses — ✅ berjalan dan diuji
 
-- Autentikasi sederhana dengan tiga akun demonstrasi.
-- Dashboard dengan KPI, kartu per mesin, dan sparkline yang dibuat dari data.
-- Halaman detail dengan gauge tiga zona untuk parameter pompa dan label sumber data.
-- Log alarm dengan tombol Acknowledge yang menyimpan nama operator dan waktu.
-- Grafik tren dengan rentang waktu yang dapat dipilih dan garis threshold.
-- Operasi CRUD untuk mesin dan akun pengguna.
+- **Kata sandi** disimpan dalam bentuk *hash* scrypt (`scrypt$N$r$p$salt$hash`), dibuat dengan modul bawaan Node tanpa dependensi tambahan. Tidak ada kata sandi dalam bentuk teks biasa. Tiga akun demonstrasi memakai kata sandi yang sama untuk pengujian.
+- **Token** bertanda tangan HMAC-SHA256 dengan rahasia di `server/.session-secret` (tidak ikut dalam *commit*), berlaku 8 jam. Server menentukan peran dari token, bukan dari header yang dikirim klien.
+- **Pembatasan percobaan login:** 5 kali gagal memicu jeda 30 detik untuk akun tersebut.
+- **Hak akses** didefinisikan sekali di `src/utils/permissions.js` dan dipakai oleh server (penegakan) dan antarmuka (menyembunyikan kontrol). Penegakan selalu di server (Bab 2.1 dan Bab 7.3).
+- **Sesi per tab.** Sesi disimpan di `sessionStorage` (hanya tab ini) kecuali *Remember Me* dicentang. Dua tab bisa memakai dua akun berbeda.
+- Halaman login tidak menampilkan petunjuk kata sandi.
 
-### 5.2.2 Lapisan API — 🟡 sebagian
+### 5.2.3 Lapisan API — ✅ berjalan (mode pengembangan)
 
-Plugin middleware menyediakan endpoint REST sederhana untuk `login`, `users`, `settings`, `equipment`, dan `alarms`. Batasannya dicatat jujur:
+Plugin middleware menyediakan endpoint REST untuk `login`, `me`, `users`, `settings`, `equipment`, `alarms`, `functional-test`, dan `device-link`. Setiap endpoint memeriksa token dan izin.
 
-- **Ada:** daftar (`GET` tanpa id), tambah (`POST`), ubah sebagian (`PATCH`), hapus (`DELETE`).
-- **Tidak ada:** `GET` satu item, autentikasi token, pembatasan akses per peran.
 - Hanya aktif pada mode pengembangan (`npm run dev`); build produksi tidak menyertakan API.
+- Penulisan dilakukan atomik. Setiap perubahan dibaca, diubah, dan ditulis dalam satu langkah sinkron, sehingga dua permintaan bersamaan tidak saling menimpa.
 
-### 5.2.3 Logika monitoring — 🟡 terhubung untuk pompa, sebagian
+### 5.2.4 Mesin evaluasi (engine) — ✅ berjalan dan diuji
 
-Aturan R-01 s.d. R-04 diimplementasikan sebagai fungsi murni di `src/utils/rules.js`: setiap fungsi menerima nilai dan mengembalikan level (NORMAL, WARNING, CRITICAL, atau ONLINE/STALE) beserta kode aturan. Fungsi ini diuji dengan 19 kasus uji (`npm test`), termasuk batas tepat 55.0 °C, 70.0 °C, 2.8 mm/s, 4.5 mm/s, dan 10 detik.
+Setiap pembacaan, dari sumber apa pun (Functional Test, COM port, MQTT, atau skrip), melewati satu fungsi `ingest` di `server/engine.js`. Di sana pembacaan dinilai, diberi durasi, dibandingkan dengan alarm yang sudah ada, dan menghasilkan alarm.
 
-**Yang sudah terhubung:** status **P-101 (pompa)** dihitung dari nilainya di setiap tampilan: kartu Dashboard, KPI, badge, warna sparkline, dan halaman Detail (chip aturan yang terpicu). Fungsi di  memanggil aturan di  dan dites (29 tes lolos). Nilai pompa diubah lewat , dan nilai itu **manual**, bukan dari sensor.
+- **R-01** (T > 55.0 °C) aktif setelah **3 detik** bertahan, **R-02** (T > 70.0 °C) setelah **2 detik**. Waktu diukur dari timestamp pembacaan.
+- **R-03, R-04, R-05** langsung, karena DESC tidak menyebut durasi untuk aturan ini.
+- **R-06** (data lebih dari 10 detik tidak masuk): pompa ditandai STALE dan satu alarm dibuat. Pengatur waktu memeriksa setiap detik di server, sehingga tetap berjalan meski tidak ada peramban yang terbuka.
+- **Anti-banjir:** satu alarm per mesin dan aturan selama alarm itu belum diakui. Alarm buatan tangan tidak ikut dihitung, sehingga alarm lama tidak memblokir alarm baru.
+- **Status** diputuskan oleh server dan ditampilkan apa adanya oleh browser (satu sumber kebenaran).
 
-**Yang belum:** (a) syarat durasi R-01 (≥ 3 s) dan R-02 (≥ 2 s), karena tidak ada deret waktu; (b) R-06 (komunikasi), karena belum ada waktu paket terakhir; (c) mesin non-pompa (G-01, CH-01, M-301, C-201, CV-02) tetap status manual, karena DESC hanya mendefinisikan aturan untuk pompa. Menyambungkan aliran sensor ke fungsi ini adalah pekerjaan di Bab 5.4.
+> **Catatan perbaikan.** Pada percobaan awal, browser menghitung ulang status tanpa durasi dan menimpa status server. Akibatnya status tampak Normal untuk suhu 75 °C. Perbaikannya: status hanya dihitung oleh engine (Bab 8.3).
 
-### 5.2.4 Pengujian otomatis — ✅
+### 5.2.5 Sumber data — ✅ berjalan dan diuji (tanpa perangkat)
 
-Tiga berkas uji (`sparkline.test.mjs`, `alarms.test.mjs`, `rules.test.mjs`) berjumlah 19 kasus dan semuanya lulus. Pengujian mencakup fungsi murni; pengujian komponen dan halaman dilakukan secara manual (Bab 7).
+Tiga sumber, satu format pesan. Format: satu objek JSON per baris atau per pesan, dengan `device_id`, `timestamp` (ISO 8601), dan `metrics`. Nilai di luar rentang fisik yang wajar ditolak.
+
+| Sumber | Status | Keterangan |
+|---|---|---|
+| Functional Test | ✅ | Simulasi bertahap di server; satu langkah per detik; timestamp server. |
+| MQTT | ✅ diuji | Broker Aedes tertanam di port 1883 (atau `MQTT_URL` eksternal). Klien berlangganan `iiot/pump01/telemetry` dan `iiot/pump01/status` (LWT). Diuji end-to-end: 4 pesan diterima, R-01 satu kali. |
+| COM port (serial) | 🟡 diuji sebagian | Modul dan pemisah baris diuji dengan potongan data (tes otomatis). **Tidak diuji dengan perangkat**: komputer uji tidak punya port serial. |
+
+Halaman **Device Link** (Engineer dan Management) menampilkan daftar port, tombol hubungkan dan putuskan, status MQTT, log pesan, dan sakelar *Terapkan pembacaan ke pompa*. Sakelar mematikan penerapan tanpa mematikan log.
+
+### 5.2.6 Pengujian otomatis — ✅
+
+| Berkas | Kasus | Cakupan |
+|---|---|---|
+| `src/utils/*.test.mjs` | 92 | Aturan, durasi (batas 2.99 dan 3.00 detik), seleksi alarm, sparkline, simulasi, izin |
+| `server/*.test.mjs` | 38 | Engine (durasi, duplikasi, R-06), autentikasi (scrypt, token, pembatasan), format pesan, Device Link, dan MQTT end-to-end |
 
 ## 5.3 Perangkat Keras — ⏸ rancangan
 
-Perangkat keras (ESP32, sensor DS18B20, MPU6050, transduser tekanan, ACS712) **belum dirakit dan belum diuji** pada laporan ini.
+Perangkat keras (ESP32, DS18B20, MPU6050, transduser tekanan, ACS712) **belum dirakit dan belum diuji**. Wiring yang dirancang ada di Bab 3.4. Konfirmasi pin dan pengujian fisik dilakukan setelah perakitan.
 
 > [ISI OLEH HENRY] Jika perangkat sudah dirakit: foto rangkaian, konfirmasi pin sesuai Bab 3.4, dan hasil pembacaan sensor pertama. Jika belum, bagian ini tetap ditulis sebagai rancangan.
 
-## 5.4 Integrasi Perangkat Keras dan Perangkat Lunak — ⏸ belum ada
+## 5.4 Integrasi Perangkat Keras dan Perangkat Lunak — 🟡 jalur MQTT berjalan; perangkat belum
 
-Jalur `ESP32 → MQTT → backend → HMI` (Bab 3.2) belum diimplementasikan. Aplikasi saat ini membaca berkas JSON, bukan data sensor. Ini adalah celah terbesar antara rancangan dan implementasi, dan harus dinyatakan dengan jelas kepada penguji.
+Jalur `ESP32 → MQTT → backend → HMI` berjalan dengan **simulator** di komputer: pesan MQTT diterima, dinilai engine, disimpan, dan tampil di HMI. Yang belum ada adalah perangkat fisik yang mengirim pesan itu.
 
-Jika integrasi dilakukan kemudian, bagian ini akan memuat: skema topik MQTT yang diuji, latensi pengukuran end-to-end, dan perilaku saat koneksi putus dan pulih (TC-05 dan TC-06).
+Jika perangkat dirakit, perlu dicatat: lama pengiriman dari sensor ke layar (NFR-1) dan perilaku saat Wi-Fi putus (TC-05 dan TC-06 dengan perangkat).

@@ -1,0 +1,15 @@
+/* Print and screen styling for laporan.html, applied by build.sh through --css. */
+@page { size: A4; margin: 2.5cm 2cm 2.5cm 3cm; }
+body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; color: #000; max-width: 21cm; margin: 0 auto; padding: 1.5cm; }
+h1 { font-size: 14pt; text-align: left; margin-top: 0; }
+h2 { font-size: 12pt; }
+p, li { text-align: justify; }
+/* Figures: full text width, so labels on schematics stay readable. */
+img { display: block; width: 100%; height: auto; margin: 0.6em auto; }
+figure, p:has(> img) { page-break-inside: avoid; }
+/* Tables: fixed layout with proportional columns; long cells wrap instead of stretching. */
+table { width: 100%; border-collapse: collapse; font-size: 10.5pt; table-layout: auto; }
+th, td { border: 0.5pt solid #444; padding: 3pt 5pt; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+th { background: #f2f2f2; }
+tr { page-break-inside: avoid; }
+code { font-size: 10pt; }

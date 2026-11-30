@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { store } from "./db.js";
 import { hashPassword, verifyPassword, signToken, verifyToken, loginAllowed, recordFailure, recordSuccess } from "./auth.js";
-import { ingest, checkConnectivity, durationProgress } from "./engine.js";
+import { ingest, checkConnectivity, durationProgress, resetLive } from "./engine.js";
 import {
   restoreDeviceLink, deviceLinkState, listPorts, connectSerialPort, disconnectSerialPort,
   setMqtt, setIngest, deviceLog,
@@ -226,6 +226,9 @@ export default function jsonApiPlugin() {
                 Object.keys(db).forEach((k) => delete db[k]);
                 Object.assign(db, seed);
               });
+              // The engine remembers live state (active rules, duration counters). A reset must
+              // clear it too, or a rule that was active before the reset would never alarm again.
+              resetLive();
               return send(res, 200, { ok: true });
             }
             return send(res, 404, { error: "Unknown functional-test route" });

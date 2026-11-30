@@ -4,25 +4,29 @@
 
 Keterbatasan dicatat secara eksplisit agar hasil laporan tidak dibaca melampaui yang sebenarnya dibuktikan.
 
-1. **Tidak ada perangkat keras.** Sensor, ESP32, dan jalur komunikasi MQTT belum dirakit atau diimplementasikan. Lapisan sensing, edge, dan komunikasi (Bab 3.1) berstatus rancangan.
-2. **Data statis.** Seluruh nilai pada aplikasi berasal dari berkas demonstrasi. Nilai tidak berubah sendiri, sehingga latensi sensor-ke-layar tidak dapat diukur (NFR-1).
-3. **Logika aturan terhubung hanya untuk pompa, dan nilainya manual.** Status P-101 dihitung dari nilainya, tetapi nilai itu disuntik lewat `set-reading`, bukan dari sensor. Syarat durasi dan R-06 belum ditegakkan, dan mesin non-pompa tetap status manual.
-4. **Sinkronisasi real-time belum ada.** Perubahan di satu perangkat baru terlihat di perangkat lain setelah muat ulang.
-5. **Keamanan belum diterapkan.** Password disimpan dalam bentuk teks biasa, API tidak memerlukan autentikasi, dan hak akses tidak dibedakan per peran. Aplikasi hanya aman digunakan pada jaringan tertutup dan untuk keperluan demonstrasi.
-6. **Pengujian skenario terbatas.** Dari delapan skenario, empat belum diuji karena bergantung pada perangkat keras (Bab 7.5).
+1. **Tidak ada perangkat keras fisik.** Sensor, ESP32, dan pengujian dengan pembacaan sungguhan belum dilakukan. Seluruh pengujian skenario memakai simulator yang mengirim pesan MQTT dengan format perangkat (Bab 7.1).
+2. **Tidak ada port serial di komputer uji.** Jalur COM port diuji dengan potongan data dan pesan rusak, tetapi belum dengan perangkat yang terhubung.
+3. **Aturan hanya untuk pompa.** Engine memantau P-101. Mesin lain (G-01, CH-01, M-301, C-201, CV-02) tetap status manual, karena DESC hanya mendefinisikan aturan untuk pompa.
+4. **Sumber data belum ditampilkan.** Label `PHYSICAL_SENSOR` atau `SIMULATED` diterima tetapi belum tampil di antarmuka. Pengguna belum bisa membedakan simulasi dari sensor di layar.
+5. **Keamanan terbatas untuk jaringan lab.** Kata sandi sudah di-hash (scrypt) dan token ditandatangani, tetapi: API hanya ada pada mode pengembangan; token dikirim tanpa HTTPS; broker MQTT uji menerima koneksi anonim; dan rahasia token disimpan di berkas lokal. Aplikasi aman untuk jaringan tertutup, bukan untuk internet.
+6. **Sinkronisasi memakai polling.** Perubahan di satu perangkat terlihat di perangkat lain dalam 2 detik. Tidak ada push (WebSocket atau SSE).
+7. **Durasi bergantung pada jam perangkat.** R-01 dan R-02 diukur dari timestamp yang dikirim perangkat. Jika jam perangkat salah, durasi ikut salah.
+8. **Usability belum diuji pengguna.** Bab 8.5 adalah evaluasi heuristik oleh penulis, bukan uji pengguna.
+9. **Pengujian skenario terbatas.** TC-03 hanya menguji R-04 (R-03 belum). Hasil TC-02 sampai TC-08 berasal dari simulator dan belum dibuktikan pada perangkat.
 
 ## 9.2 Kesimpulan
 
-Laporan ini merancang dan membangun antarmuka monitoring untuk pompa sentrifugal industri berbasis web yang dapat diakses dari perangkat desktop dan smartphone. Antarmuka mencakup empat tampilan wajib dan halaman pendukung, dengan keputusan desain yang dijelaskan dan dibandingkan dengan rancangan awal di Figma.
+Laporan ini merancang dan membangun sistem monitoring pompa sentrifugal berbasis web. Sistem mencakup antarmuka dengan delapan halaman, mesin aturan dengan durasi sesuai DESC (R-01 3 detik, R-02 2 detik, R-06 10 detik), hak akses per peran yang ditegakkan di server, dan dua jalur masuk data: MQTT dan COM port.
 
-Logika aturan deteksi kondisi abnormal (R-01 s.d. R-04) dirumuskan dari standar teknis yang disebut dalam rancangan dan diuji sebagai fungsi, termasuk nilai batas. Pengujian fungsi tersebut berhasil. Namun, kontribusi sistem terhadap deteksi dini kerusakan belum dapat dibuktikan, karena logika tersebut belum terhubung ke data sensor dan lapisan perangkat keras belum diimplementasikan.
+Dengan simulator, skenario TC-02, TC-04, TC-05, TC-06, dan TC-07 lulus dan terukur. Aturan R-01 dan R-02 aktif tepat pada 3 dan 2 detik sensor. Status STALE tercatat 11 detik setelah data terakhir. Acknowledge mencatat operator dari token, bukan dari klien.
 
-Dengan demikian, hasil yang dapat dipertanggungjawabkan dalam laporan ini adalah: (1) rancangan sistem yang lengkap, (2) HMI yang berjalan dan teruji pada tampilan dan alur pengguna, (3) logika aturan yang teruji sebagai fungsi, dan (4) daftar pekerjaan yang diperlukan untuk membuktikan integrasi sensor-ke-layar.
+Kontribusi sistem terhadap deteksi dini kerusakan **belum dapat dibuktikan** dengan sensor sungguhan. Yang sudah dibuktikan adalah jalurnya: pembacaan, penilaian, durasi, alarm, dan tampilan berjalan dari awal sampai akhir.
 
 ## 9.3 Saran Pengembangan
 
-1. Merakit perangkat keras sesuai Bab 3.4 dan mengirim telemetri ke backend melalui MQTT.
-2. Menghubungkan fungsi aturan ke aliran data, sehingga status dihitung dan bukan ditulis manual.
-3. Menambahkan simulator telemetri sebagai pengganti sensor selama perangkat belum tersedia, dengan label sumber data yang jelas.
-4. Menerapkan autentikasi token dan pembatasan akses per peran.
-5. Menambahkan sinkronisasi real-time (SSE atau WebSocket).
+1. Merakit perangkat keras sesuai Bab 3.3 dan 3.4, lalu mengulang TC-02 sampai TC-06 dengan sensor fisik.
+2. Menampilkan label sumber data (sensor atau simulasi) di setiap nilai.
+3. Menyelesaikan R-03 pada aliran data dan mengujinya.
+4. Menerapkan HTTPS dan kredensial untuk broker MQTT sebelum digunakan di jaringan bersama.
+5. Mengganti polling dengan push (SSE atau WebSocket).
+6. Menerapkan aturan untuk mesin lain dan histeresis pada batas status.

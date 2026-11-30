@@ -85,7 +85,11 @@ export function ingest(db, reading, nowIso = new Date().toISOString()) {
   const evaluation = evaluatePumpAt(pump, timestampMs, memory.durationState);
   memory.durationState = evaluation.state;
   memory.activeRules = evaluation.activeRules;
+  // The engine is the single source of truth for status. It already applied the duration rules,
+  // which the browser cannot do, so the stored status is written here and shown as-is.
   pump.lastDerivedStatus = evaluation.status;
+  pump.status = evaluation.status;
+  pump.statusDerived = evaluation.statusDerived;
 
   // A rule that just became active creates one alarm (unless an open one already covers it).
   const newlyActive = evaluation.activeRules.filter((r) => !prevActive.includes(r));

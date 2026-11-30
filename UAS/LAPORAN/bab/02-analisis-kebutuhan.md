@@ -8,7 +8,15 @@
 | **Maintenance / Reliability Engineer** | Menganalisis tren historis, mengevaluasi degradasi performa, mengatur threshold | Grafik tren dengan garis threshold; riwayat alarm; parameter sumber data |
 | **Management** | Mengetahui riwayat kondisi lapangan | Data yang sudah diinterpretasikan dalam bentuk grafik ringkas |
 
-Pengguna dalam implementasi ini memakai tiga akun demonstrasi yang sesuai dengan ketiga peran tersebut (`operator`, `engineer`, `manager`). Pembatasan hak akses per peran **belum diterapkan**; ketiganya melihat dan dapat mengubah data yang sama.
+Pengguna dalam implementasi ini memakai tiga akun demonstrasi yang sesuai dengan ketiga peran tersebut (`operator`, `engineer`, `manager`). Hak akses per peran **diterapkan dan diuji** di server dan antarmuka (Bab 5.2.2 dan Bab 7.3):
+
+| Fungsi | Operator | Engineer | Management |
+|---|---|---|---|
+| Lihat dashboard, mesin, alarm, tren | ✓ | ✓ | ✓ |
+| Acknowledge alarm | ✓ | ✓ | — |
+| Tambah, ubah, hapus mesin; buat alarm manual | — | ✓ | — |
+| Functional Test dan Device Link | — | ✓ | ✓ |
+| Kelola akun dan nama perusahaan | — | — | ✓ |
 
 ## 2.2 Parameter dan Matriks Threshold
 
@@ -30,24 +38,50 @@ Pengguna dalam implementasi ini memakai tiga akun demonstrasi yang sesuai dengan
 - **R-05 (Dry-running):** jika I > 0.8 A dan P < 0.3 bar, status CRITICAL (DRY_RUNNING).
 - **R-06 (Communication loss):** jika data terakhir lebih dari 10 detik lalu, status OFFLINE (STALE DATA).
 
-Aturan R-01 s.d. R-04 di atas adalah definisi kebutuhan. **Implementasi evaluasi otomatisnya belum tersedia** dalam sistem yang diuji; lihat Bab 5 dan Bab 9.
+Aturan R-01 s.d. R-06 di atas adalah definisi kebutuhan dan sudah diimplementasikan untuk pompa P-101 (Bab 6). Durasi R-01 (3 detik) dan R-02 (2 detik) diterapkan sesuai DESC.
+
+## 2.3A Use Case
+
+Gambar 2.1 menunjukkan sembilan use case dan hubungan aktor dengan sistem. Asosiasi aktor mengikuti matriks hak akses di Bab 2.1. Perangkat (ESP32 atau simulator) adalah aktor sistem: ia tidak masuk lewat antarmuka, tetapi memicu UC-09 lewat pembacaan.
+
+![Gambar 2.1 — Diagram use case sistem monitoring pompa (UML)](diagram/use-case.png)
+
+Relasi **«include»** berarti UC-05 (Functional Test) dan UC-06 (Device Link) memakai perilaku yang sama dengan UC-09: setiap pembacaan dievaluasi oleh engine yang sama, baik dari simulator, COM port, maupun MQTT. Relasi **«extend»** berarti UC-04 (akui alarm) memperluas UC-02 (detail pompa) ketika operator bertindak atas alarm yang terbuka.
+
+## 2.3B Acceptance Criteria
+
+Setiap kriteria dapat diuji dan diberi hasil. Kolom "Bukti" menunjuk ke Bab 7.
+
+| ID | Kriteria penerimaan | Bukti |
+|---|---|---|
+| AC-01 | Pompa dengan T > 55.0 °C yang bertahan 3.00 s membuat satu alarm R-01; pada 2.99 s belum. | Tes `engine.test.mjs`, `duration.test.mjs`; Bab 7.5 TC-02 |
+| AC-02 | Pompa dengan T > 70.0 °C yang bertahan 2.00 s membuat satu alarm R-02 dengan severity Critical. | Tes engine; Bab 7.5 TC-02 |
+| AC-03 | Tidak ada data lebih dari 10 s membuat status STALE dan satu alarm R-06; data baru mengembalikan ONLINE. | Tes engine; Bab 7.5 TC-05 dan TC-06 |
+| AC-04 | Alarm yang belum diakui tidak diduplikasi oleh aturan yang sama pada mesin yang sama. | Tes `engine.test.mjs`, "holding the condition does not create a second alarm"; Bab 7.5 |
+| AC-05 | Hanya Operator dan Engineer yang dapat mengakui alarm; server mencatat nama dari token, bukan dari klien. | Bab 7.3; Bab 7.5 TC-07 |
+| AC-06 | Operator tidak dapat membuka Functional Test, Device Link, atau menambah akun (403 di server, dialihkan di antarmuka). | Bab 7.3 |
+| AC-07 | Permintaan tanpa token yang valid ditolak dengan 401, termasuk header `X-Technician-Id` yang dipalsukan. | Bab 7.3 |
+| AC-08 | Tidak ada elemen yang melebihi lebar layar pada 420–1400 px. | Bab 7.4 |
+| AC-09 | Pembacaan dari MQTT yang rusak atau di luar rentang ditolak dan tidak mengubah data pompa. | Tes `ingest-format.test.mjs`, `device-link.test.mjs` |
+| AC-10 | Dua pengguna dengan peran berbeda dapat masuk bersamaan di dua profil browser. | Bab 7.3 |
+| AC-11 | Pengujian dengan sensor fisik (TC-02 sampai TC-06 pada perangkat keras). | **Belum diuji** |
 
 ## 2.4 Kebutuhan Fungsional
 
 | ID | Kebutuhan | Kriteria penerimaan |
 |---|---|---|
-| FR-1 | Sistem mengakuisisi minimal 3 parameter pompa secara periodik (interval 1 detik) | *Rancangan.* Belum terimplementasi; diuji pada Bab 7 sebagai pengujian data statis |
+| FR-1 | Sistem mengakuisisi minimal 3 parameter pompa secara periodik (interval 1 detik) | **Terpenuhi lewat simulator dan MQTT** (Bab 5.2.5). Perangkat fisik belum dirakit |
 | FR-2 | Setiap paket data menyertakan timestamp ISO 8601 dan identitas perangkat | Field `timestamp` (ISO 8601) dan `machineId` ada pada alarm; telemetri periodik belum ada |
-| FR-3 | Sistem mengklasifikasikan kondisi menjadi NORMAL, WARNING, dan CRITICAL | Status ditampilkan pada kartu dan gauge; klasifikasi otomatis dari nilai *belum* ada |
-| FR-4 | Sistem mendeteksi status konektivitas: ONLINE, OFFLINE, HISTORICAL DATA | Badge ONLINE/OFFLINE/STALE ada; nilainya dari data statis, bukan deteksi |
+| FR-3 | Sistem mengklasifikasikan kondisi menjadi NORMAL, WARNING, dan CRITICAL | **Terpenuhi** untuk pompa: status diputuskan engine dari nilai dan durasi (Bab 6) |
+| FR-4 | Sistem mendeteksi status konektivitas: ONLINE, OFFLINE, HISTORICAL DATA | **Terpenuhi** sebagai ONLINE dan STALE (R-06, Bab 7.5 TC-05). OFFLINE dari LWT diterima dari MQTT |
 | FR-5 | HMI menyediakan empat tampilan: Overview, Detail Peralatan, Tren Historis, Log Alarm | **Terpenuhi** (Dashboard, Equipment Detail, Historical Trends, Alarms) |
-| FR-6 | HMI menyediakan Alarm Acknowledgment bagi operator | **Terpenuhi**; menyimpan nama dan waktu |
+| FR-6 | HMI menyediakan Alarm Acknowledgment bagi operator | **Terpenuhi**; server mencatat nama dari token dan waktu; sekali saja (Bab 7.5 TC-07) |
 
 ## 2.5 Kebutuhan Non-Fungsional
 
 | ID | Kebutuhan | Status |
 |---|---|---|
-| NFR-1 | Latensi data dari sensor ke HMI < 5 detik | *Belum dapat diukur:* tidak ada jalur sensor ke HMI |
+| NFR-1 | Latensi data dari sensor ke HMI < 5 detik | *Belum dapat diukur dengan sensor fisik.* Dengan simulator: pembacaan tampil pada pemuatan berikutnya (≤ 2 detik) |
 | NFR-2 | HMI responsif, dapat diakses dari browser desktop 1400 × 800 px dan smartphone < 768 px | **Terpenuhi secara layout** (diukur pada 420, 768, 900, 1100, 1400 px); akses dari smartphone memerlukan jaringan yang sama |
 | NFR-3 | Edge controller melakukan auto-reconnect tanpa intervensi | *Rancangan*; tidak dapat diuji tanpa perangkat edge |
-| NFR-4 | Alarm dan telemetri tersimpan persisten | **Alarm terpenuhi** (berkas JSON); telemetri historis *belum* tersimpan |
+| NFR-4 | Alarm dan telemetri tersimpan persisten | **Alarm terpenuhi** (berkas JSON, ditulis atomik). Telemetri historis *belum* tersimpan |

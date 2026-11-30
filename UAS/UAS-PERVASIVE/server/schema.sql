@@ -31,7 +31,7 @@ PRAGMA foreign_keys = ON;
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS users (
     technician_id TEXT PRIMARY KEY,
-    password      TEXT NOT NULL,        -- demo only: plain text. Production must store a salted hash.
+    password      TEXT NOT NULL,        -- scrypt hash: scrypt$N$r$p$salt$hash (server/auth.js). Never plain text.
     name          TEXT NOT NULL,
     role          TEXT NOT NULL CHECK (role IN (
                       'Plant Operator',
@@ -50,8 +50,8 @@ CREATE TABLE IF NOT EXISTS settings (
 
 -- ----------------------------------------------------------------------------
 -- Equipment (db.json: equipment)
--- `connectivity` and `last_seen` are not in db.json: connectivity is computed
--- from last_seen (rule R-06) once telemetry flows.
+-- `last_seen` is the sensor timestamp of the latest reading. The engine sets `connectivity`
+-- from it (rule R-06): STALE when no reading has arrived for more than 10 s.
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS equipment (
     id              TEXT PRIMARY KEY,
@@ -134,6 +134,8 @@ CREATE TABLE IF NOT EXISTS alarms (
     acknowledged     INTEGER NOT NULL DEFAULT 0 CHECK (acknowledged IN (0, 1)),
     ack_by           TEXT,
     ack_timestamp    TEXT,
+    -- Who raised the alarm: the engine (a rule fired from a reading) or a person (manual entry).
+    source           TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('engine', 'manual')),
     -- An unacknowledged alarm has no acknowledger; an acknowledged one must name who did it.
     CHECK (acknowledged = 1 OR (ack_by IS NULL AND ack_timestamp IS NULL)),
     CHECK (acknowledged = 0 OR ack_by IS NOT NULL)

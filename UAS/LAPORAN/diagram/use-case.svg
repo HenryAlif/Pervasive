@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <title>Diagram use case sistem monitoring pompa (UML)</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#333" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect width="960" height="720" fill="#ffffff"/>
+  <text x="24" y="28" font-size="16" font-weight="bold">Gambar 2.1 — Diagram use case sistem monitoring pompa (UML)</text>
+
+  <!-- System boundary -->
+  <rect x="300" y="58" width="400" height="560" fill="none" stroke="#333" stroke-width="1.5"/>
+  <text x="500" y="80" text-anchor="middle" font-weight="bold">Sistem Monitoring Pompa</text>
+
+  <!-- Use cases -->
+  <g fill="#eef3fb" stroke="#1e5fa8" stroke-width="1.4">
+    <ellipse cx="500" cy="122" rx="170" ry="22"/>
+    <ellipse cx="500" cy="178" rx="170" ry="22"/>
+    <ellipse cx="500" cy="234" rx="170" ry="22"/>
+    <ellipse cx="500" cy="290" rx="170" ry="22"/>
+    <ellipse cx="500" cy="346" rx="170" ry="22"/>
+    <ellipse cx="500" cy="402" rx="170" ry="22"/>
+    <ellipse cx="500" cy="458" rx="170" ry="22"/>
+    <ellipse cx="500" cy="514" rx="170" ry="22"/>
+    <ellipse cx="500" cy="570" rx="170" ry="22"/>
+  </g>
+  <g text-anchor="middle" font-size="12">
+    <text x="500" y="126">UC-01 Lihat ringkasan dashboard</text>
+    <text x="500" y="182">UC-02 Lihat status dan detail pompa</text>
+    <text x="500" y="238">UC-03 Lihat tren historis</text>
+    <text x="500" y="294">UC-04 Lihat dan akui alarm</text>
+    <text x="500" y="350">UC-05 Jalankan Functional Test</text>
+    <text x="500" y="406">UC-06 Hubungkan COM port dan MQTT</text>
+    <text x="500" y="462">UC-07 Kelola peralatan dan alarm manual</text>
+    <text x="500" y="518">UC-08 Kelola akun dan pengaturan</text>
+    <text x="500" y="574">UC-09 Terima pembacaan dan evaluasi aturan</text>
+  </g>
+
+  <!-- Actors -->
+  <g stroke="#333" stroke-width="1.5" fill="none">
+    <circle cx="110" cy="130" r="11"/>
+    <line x1="110" y1="141" x2="110" y2="190"/>
+    <line x1="86" y1="158" x2="134" y2="158"/>
+    <line x1="110" y1="190" x2="92" y2="222"/>
+    <line x1="110" y1="190" x2="128" y2="222"/>
+    <circle cx="110" cy="410" r="11"/>
+    <line x1="110" y1="421" x2="110" y2="470"/>
+    <line x1="86" y1="438" x2="134" y2="438"/>
+    <line x1="110" y1="470" x2="92" y2="502"/>
+    <line x1="110" y1="470" x2="128" y2="502"/>
+    <circle cx="860" cy="250" r="11"/>
+    <line x1="860" y1="261" x2="860" y2="310"/>
+    <line x1="836" y1="278" x2="884" y2="278"/>
+    <line x1="860" y1="310" x2="842" y2="342"/>
+    <line x1="860" y1="310" x2="878" y2="342"/>
+  </g>
+  <text x="110" y="244" text-anchor="middle" font-weight="bold" font-size="12">Plant Operator</text>
+  <text x="110" y="524" text-anchor="middle" font-weight="bold" font-size="12">Maintenance /</text>
+  <text x="110" y="540" text-anchor="middle" font-weight="bold" font-size="12">Reliability Engineer</text>
+  <text x="860" y="362" text-anchor="middle" font-weight="bold" font-size="12">Management</text>
+
+  <!-- Device (system actor) -->
+  <rect x="790" y="520" width="150" height="54" rx="6" fill="#f7f7fb" stroke="#333" stroke-width="1.2"/>
+  <text x="865" y="541" text-anchor="middle" font-size="12" font-weight="bold">Perangkat</text>
+  <text x="865" y="558" text-anchor="middle" font-size="11">ESP32 atau simulator</text>
+
+  <!-- Operator: UC-01 to UC-04 -->
+  <line x1="122" y1="170" x2="330" y2="122" stroke="#333" stroke-width="1.1"/>
+  <line x1="122" y1="170" x2="330" y2="178" stroke="#333" stroke-width="1.1"/>
+  <line x1="122" y1="170" x2="330" y2="234" stroke="#333" stroke-width="1.1"/>
+  <line x1="122" y1="170" x2="330" y2="290" stroke="#333" stroke-width="1.1"/>
+
+  <!-- Engineer: UC-01 to UC-07 -->
+  <line x1="122" y1="440" x2="330" y2="122" stroke="#333" stroke-width="1.1"/>
+  <line x1="122" y1="440" x2="330" y2="178" stroke="#333" stroke-width="1.1"/>
+  <line x1="122" y1="440" x2="330" y2="234" stroke="#333" stroke-width="1.1"/>
+  <line x1="122" y1="440" x2="330" y2="290" stroke="#333" stroke-width="1.1"/>
+  <line x1="122" y1="440" x2="330" y2="346" stroke="#333" stroke-width="1.1"/>
+  <line x1="122" y1="440" x2="330" y2="402" stroke="#333" stroke-width="1.1"/>
+  <line x1="122" y1="440" x2="330" y2="458" stroke="#333" stroke-width="1.1"/>
+
+  <!-- Management: UC-01, UC-02, UC-03, UC-05, UC-06, UC-08 -->
+  <line x1="848" y1="300" x2="670" y2="122" stroke="#333" stroke-width="1.1"/>
+  <line x1="848" y1="300" x2="670" y2="178" stroke="#333" stroke-width="1.1"/>
+  <line x1="848" y1="300" x2="670" y2="234" stroke="#333" stroke-width="1.1"/>
+  <line x1="848" y1="300" x2="670" y2="346" stroke="#333" stroke-width="1.1"/>
+  <line x1="848" y1="300" x2="670" y2="406" stroke="#333" stroke-width="1.1"/>
+  <line x1="848" y1="300" x2="670" y2="514" stroke="#333" stroke-width="1.1"/>
+
+  <!-- Device triggers UC-09 -->
+  <line x1="790" y1="547" x2="670" y2="570" stroke="#333" stroke-width="1.1"/>
+
+  <!-- include: UC-05 and UC-06 include UC-09 (same engine). Route on the right side of the boundary. -->
+  <path d="M 670 346 L 712 346 L 712 556 L 670 556" fill="none" stroke="#333" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <path d="M 670 406 L 748 406 L 748 572 L 670 572" fill="none" stroke="#333" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <text x="716" y="470" font-size="11" fill="#333">«include»</text>
+
+  <!-- extend: UC-04 extends UC-02 when the operator acts on an open alarm -->
+  <line x1="300" y1="262" x2="300" y2="200" stroke="#333" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <text x="256" y="236" font-size="11" fill="#333" text-anchor="end">«extend»</text>
+
+  <!-- Notes -->
+  <rect x="24" y="640" width="912" height="60" rx="6" fill="#fff3cd" stroke="#b7791f"/>
+  <text x="36" y="660" font-size="11.5" font-weight="bold">Catatan</text>
+  <text x="36" y="678" font-size="11">Asosiasi aktor mengikuti matriks hak akses (Bab 2.1). Management tidak mengakui alarm dan tidak mengubah peralatan.</text>
+  <text x="36" y="694" font-size="11">UC-09 dipicu oleh pembacaan dari perangkat atau simulator. «include» dan «extend» mengikuti notasi UML.</text>
+</svg>
