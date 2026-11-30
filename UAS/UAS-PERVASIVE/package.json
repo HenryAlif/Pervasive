@@ -8,14 +8,17 @@
     "dev:lan": "vite --host",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/utils/*.test.mjs",
+    "test": "node --test src/utils/*.test.mjs server/*.test.mjs",
     "reset-data": "node -e \"require('fs').copyFileSync('server/db.seed.json','server/db.json');console.log('db.json reset from db.seed.json')\"",
     "set-reading": "node scripts/set-reading.mjs"
   },
   "dependencies": {
+    "aedes": "^1.2.0",
+    "mqtt": "^5.17.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.26.0"
+    "react-router-dom": "^6.26.0",
+    "serialport": "^13.0.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",

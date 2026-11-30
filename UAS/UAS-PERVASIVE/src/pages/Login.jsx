@@ -33,7 +33,7 @@ export default function Login() {
     setMessage("");
     setIsSubmitting(true);
     try {
-      const account = await login(technicianId, password);
+      const account = await login(technicianId, password, rememberMe);
       setMessage(`Login successful. Welcome, ${account.role}.`);
       navigate("/dashboard");
     } catch (err) {

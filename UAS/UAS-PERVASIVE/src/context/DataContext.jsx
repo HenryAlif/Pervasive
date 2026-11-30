@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { api } from "../api.js";
 import { applyDerivedStatus } from "../utils/evaluate.js";
+import { useAuth } from "./AuthContext.jsx";
 
 const DataContext = createContext(null);
 
@@ -13,16 +14,37 @@ export function DataProvider({ children }) {
   const [settings, setSettings] = useState({ companyName: "MAJU TEKNIK" });
   const [loading, setLoading] = useState(true);
 
+  // Accounts are only readable by Management (the server enforces this). Other roles load the
+  // monitoring data alone; a rejected request for accounts must not block the rest.
+  const { user, can } = useAuth();
+  const canSeeAccounts = can("manage_accounts");
+
   useEffect(() => {
-    Promise.all([api.list("equipment"), api.list("alarms"), api.list("users"), api.getSettings()])
-      .then(([equipmentData, alarmsData, usersData, settingsData]) => {
+    const tasks = [api.list("equipment"), api.list("alarms"), api.getSettings()];
+    const accounts = canSeeAccounts ? api.list("users") : Promise.resolve([]);
+    Promise.all([...tasks, accounts])
+      .then(([equipmentData, alarmsData, settingsData, usersData]) => {
         setEquipment(equipmentData);
         setAlarms(alarmsData);
-        setUsers(usersData);
         setSettings(settingsData);
+        setUsers(usersData);
       })
+      .catch(() => { /* keep whatever is already loaded; a 401 signs the user out */ })
       .finally(() => setLoading(false));
-  }, []);
+  }, [canSeeAccounts]);
+
+  // Live view: re-read equipment and alarms every 2 seconds while the tab is visible, so a
+  // change made in another session or tab shows up here. Stops when the tab is hidden.
+  useEffect(() => {
+    if (!user) return undefined;
+    let timer = null;
+    const tick = () => { if (!document.hidden) refreshLive(); };
+    timer = setInterval(tick, 2000);
+    const onVisible = () => { if (!document.hidden) tick(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   async function createEquipment(record) {
     const created = await api.create("equipment", record);
@@ -73,6 +95,15 @@ export function DataProvider({ children }) {
   async function deleteUser(technicianId) {
     await api.remove("users", technicianId);
     setUsers((list) => list.filter((item) => item.technicianId !== technicianId));
+  }
+
+  // Equipment and alarms only: this is what the live views need every two seconds.
+  async function refreshLive() {
+    try {
+      const [equipmentData, alarmsData] = await Promise.all([api.list("equipment"), api.list("alarms")]);
+      setEquipment(equipmentData);
+      setAlarms(alarmsData);
+    } catch { /* a 401 is handled by the API client */ }
   }
 
   // Re-reads equipment and alarms from the server (used after Functional Test writes).

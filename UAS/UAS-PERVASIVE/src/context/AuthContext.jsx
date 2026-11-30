@@ -1,28 +1,61 @@
-import { createContext, useContext, useState } from "react";
-import { api } from "../api.js";
+import { createContext, useContext, useEffect, useState } from "react";
+import { api, session, setUnauthorizedHandler } from "../api.js";
 
 const AuthContext = createContext(null);
-const STORAGE_KEY = "pervasive.user";
+const USER_KEY = "pervasive.user";
+
+// The user object is kept for display only (name, role, zone). Permissions are enforced by
+// the server from the signed token, so editing this object in the browser changes nothing
+// the server will accept.
+function readStoredUser() {
+  const raw = sessionStorage.getItem(USER_KEY) || localStorage.getItem(USER_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  });
+  const [user, setUser] = useState(() => (session.get() ? readStoredUser() : null));
+  // Permissions as the server reports them for the signed-in account (never computed in the browser).
+  const [grants, setGrants] = useState(() => new Set());
 
-  async function login(technicianId, password) {
-    const loggedInUser = await api.login(technicianId, password);
-    setUser(loggedInUser);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(loggedInUser));
-    return loggedInUser;
+  function signOutLocally() {
+    setGrants(new Set());
+    session.clear();
+    sessionStorage.removeItem(USER_KEY);
+    localStorage.removeItem(USER_KEY);
+    setUser(null);
+  }
+
+  useEffect(() => {
+    setUnauthorizedHandler(signOutLocally);
+    // Confirm the stored session still works (it may have expired or the account may be gone).
+    if (session.get()) {
+      api.me().then((fresh) => {
+        const { permissions, ...display } = fresh;
+        setUser(display);
+        setGrants(new Set(permissions ?? []));
+      }).catch(() => signOutLocally());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function login(technicianId, password, remember = false) {
+    const { token, user: loggedIn } = await api.login(technicianId, password);
+    session.set(token, remember);
+    const store = remember ? localStorage : sessionStorage;
+    store.setItem(USER_KEY, JSON.stringify(loggedIn));
+    setUser(loggedIn);
+    // Load this account's permissions from the server straight away.
+    const fresh = await api.me();
+    setGrants(new Set(fresh.permissions ?? []));
+    return loggedIn;
   }
 
   function logout() {
-    setUser(null);
-    localStorage.removeItem(STORAGE_KEY);
+    signOutLocally();
   }
 
-  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
+  const can = (permission) => grants.has(permission);
+  return <AuthContext.Provider value={{ user, login, logout, can }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

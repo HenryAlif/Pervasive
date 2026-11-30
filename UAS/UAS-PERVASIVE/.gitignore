@@ -1,3 +1,8 @@
 node_modules
 dist
 *.local
+
+# Atomic-write leftovers and the local session secret
+server/*.tmp
+server/.session-secret
+server/device-link.config.json

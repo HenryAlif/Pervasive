@@ -2,21 +2,21 @@
   "users": [
     {
       "technicianId": "operator",
-      "password": "1234",
+      "password": "scrypt$16384$8$1$9259c8f833325a15f366647c539b74c2$fb554288c5a885224cf52b1159613cdef34dc3bcf2616b434c57ea496121c0403645dce479d9c1e3c6a2d54e566588e812df00e39430321d2672b6e79b181fba",
       "name": "Budi Santoso",
       "role": "Plant Operator",
       "zone": "Zone A"
     },
     {
       "technicianId": "engineer",
-      "password": "1234",
+      "password": "scrypt$16384$8$1$3290bb90430fc82841123566f7772fab$2dcfa890f87c06cdfa7190e45c23a5e1f57aa78fdf76712a9fdbf56c17948a54da9c5c45133b703f5a05473f830fb229f9c07f30d16309a8c1b7a1ab32da19b7",
       "name": "Siti Rahma",
       "role": "Maintenance / Reliability Engineer",
       "zone": "Zone B"
     },
     {
       "technicianId": "manager",
-      "password": "1234",
+      "password": "scrypt$16384$8$1$3520f996a6cdd5f9796c5369ea9df46f$77bc33b8132e00a0978c17849b4303f8ea3f20dfb34f6b9537a649b9d504e441c5c9f1cfcf4797f68548eb3c0e921a69e9a18db6d2eae9edf213679e4b5982ca",
       "name": "Agus Wibowo",
       "role": "Management",
       "zone": "All Zones"

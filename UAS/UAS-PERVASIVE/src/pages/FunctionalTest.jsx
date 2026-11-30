@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import AppLayout from "../components/AppLayout.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useData } from "../context/DataContext.jsx";
-import { functionalTestStep, functionalTestReset } from "../api.js";
+import { api } from "../api.js";
 import { stepToward, reached, round } from "../utils/simulate.js";
 import "./FunctionalTest.css";
 
@@ -63,7 +63,7 @@ export default function FunctionalTest() {
       if (cur === null || !Number.isFinite(target)) return;
       const next = round(stepToward(cur, target, step), sp.decimals);
       try {
-        await functionalTestStep(who.technicianId, k, next);
+        await api.functionalTestStep(k, next);
         currentRef.current = next;
         setCurrent(next);
         setLog((l) => [`${new Date().toLocaleTimeString("en-GB")}  ${k} → ${next} ${sp.unit}`, ...l].slice(0, 200));
@@ -84,7 +84,7 @@ export default function FunctionalTest() {
     setRunning(false);
     setError("");
     try {
-      await functionalTestReset(user.technicianId);
+      await api.functionalTestReset();
       setLog((l) => [`${new Date().toLocaleTimeString("en-GB")}  reset to demo data`, ...l]);
       await refresh();
     } catch (err) {

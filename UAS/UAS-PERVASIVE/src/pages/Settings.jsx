@@ -26,7 +26,7 @@ function toUserFormState(account) {
 }
 
 export default function Settings() {
-  const { user } = useAuth();
+  const { user, can } = useAuth();
   const { settings, updateSettings, users, createUser, updateUser, deleteUser } = useData();
   const [companyName, setCompanyName] = useState(settings.companyName);
   const [saved, setSaved] = useState(false);
@@ -128,7 +128,7 @@ export default function Settings() {
               Company Name
               <input value={companyName} onChange={(event) => setCompanyName(event.target.value)} required />
             </label>
-            <button type="submit">Save Changes</button>
+            {can("manage_accounts") && <button type="submit">Save Changes</button>}
             {saved && <span className="save-confirm">Saved.</span>}
           </form>
         </section>
@@ -136,9 +136,9 @@ export default function Settings() {
         <section className="settings-card settings-card-wide">
           <div className="settings-card-header">
             <h2>User Accounts</h2>
-            <button className="add-user-button" type="button" onClick={openCreateUser}>
+            {can("manage_accounts") && <button className="add-user-button" type="button" onClick={openCreateUser}>
               + Add User
-            </button>
+            </button>}
           </div>
           <ul className="user-list">
             {users.map((account) => (
@@ -149,7 +149,7 @@ export default function Settings() {
                     {account.technicianId} · {account.role} · {account.zone}
                   </span>
                 </div>
-                <div className="user-row-actions">
+                {can("manage_accounts") && <div className="user-row-actions">
                   <button type="button" onClick={() => openEditUser(account)} aria-label={`Edit ${account.name}`}>
                     ✎ Edit
                   </button>
@@ -163,7 +163,7 @@ export default function Settings() {
                   >
                     🗑 Delete
                   </button>
-                </div>
+                </div>}
               </li>
             ))}
           </ul>

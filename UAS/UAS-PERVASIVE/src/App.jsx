@@ -7,6 +7,7 @@ import Alarms from "./pages/Alarms.jsx";
 import Trends from "./pages/Trends.jsx";
 import FunctionalTest from "./pages/FunctionalTest.jsx";
 import Settings from "./pages/Settings.jsx";
+import DeviceLink from "./pages/DeviceLink.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 export default function App() {
@@ -59,6 +60,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <FunctionalTest />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/device-link"
+        element={
+          <ProtectedRoute>
+            <DeviceLink />
           </ProtectedRoute>
         }
       />

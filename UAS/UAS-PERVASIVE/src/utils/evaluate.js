@@ -113,3 +113,46 @@ function valueText(pump, key) {
   }
   return m ? `${m.value} ${m.unit}` : "—";
 }
+
+// ---------------------------------------------------------------------------------------------
+// Duration-aware evaluation. R-01 and R-02 count only after their condition has held for
+// the duration in DESC 5.1; R-03..R-05 count from the first reading that meets them.
+// The server engine uses this; `evaluatePump` above stays as the point-in-time view.
+// ---------------------------------------------------------------------------------------------
+import { emptyState, step as durationStep, requiresDuration } from "./duration.js";
+export { emptyState };
+
+/**
+ * Evaluates a pump reading that arrives at `timestampMs`, given the duration state from the
+ * previous reading. Returns { status, statusDerived, results, state, activeRules }.
+ *
+ * `results` keeps each point rule's own level and rule id, and adds `counted`: whether this
+ * rule currently counts toward the status (point rules count immediately, duration rules only
+ * once they have held long enough).
+ */
+export function evaluatePumpAt(pump, timestampMs, prevState) {
+  const base = evaluatePump(pump);
+  // Every duration rule is evaluated on every reading, true or false, so a normal reading
+  // always resets its count. Only evaluating it when it fires would let an old count survive.
+  const tempLevel = base.results.find((r) => r.key === "temperature")?.level;
+  const durationRules = {
+    "R-01": tempLevel === LEVEL.WARNING,
+    "R-02": tempLevel === LEVEL.CRITICAL,
+  };
+  const { state, active } = durationStep(prevState ?? emptyState(), durationRules, timestampMs);
+
+  const results = base.results.map((r) => {
+    if (!r.rule) return { ...r, counted: false };
+    if (requiresDuration(r.rule)) return { ...r, counted: active.has(r.rule) };
+    return { ...r, counted: r.level !== LEVEL.NORMAL && r.level !== null };
+  });
+
+  const countedLevels = results.filter((r) => r.counted).map((r) => r.level);
+  const worst = worstLevel(countedLevels.map((level) => ({ level })));
+  const status = !base.statusDerived
+    ? base.status
+    : worst === LEVEL.CRITICAL ? "Critical" : worst === LEVEL.WARNING ? "Warning" : "Normal";
+  const activeRules = results.filter((r) => r.counted && r.rule).map((r) => r.rule);
+
+  return { status, statusDerived: base.statusDerived, results, state, activeRules };
+}

@@ -11,14 +11,15 @@ const navigation = [
   { label: "Equipment", icon: "32ed4.svg", path: "/equipment", match: ["/equipment"] },
   { label: "Alarms", icon: "314a5.svg", path: "/alarms", match: ["/alarms"] },
   { label: "Trends", icon: "32ed4.svg", path: "/trends", match: ["/trends"] },
-  { label: "Functional Test", icon: "bccf7.svg", path: "/functional-test", match: ["/functional-test"], roles: ["Management", "Maintenance / Reliability Engineer"] },
+  { label: "Functional Test", icon: "bccf7.svg", path: "/functional-test", match: ["/functional-test"], permission: "functional_test" },
+  { label: "Device Link", icon: "bccf7.svg", path: "/device-link", match: ["/device-link"], permission: "device_link" },
   { label: "Settings", icon: "5d4e2.svg", path: "/settings", match: ["/settings"] },
 ];
 
 export default function AppLayout({ children, onCreateWorkOrder }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useAuth();
+  const { user, logout, can } = useAuth();
   const { settings } = useData();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -67,7 +68,7 @@ export default function AppLayout({ children, onCreateWorkOrder }) {
         </div>
 
         <nav aria-label="Main navigation">
-          {navigation.filter((item) => !item.roles || (user && item.roles.includes(user.role))).map((item) => (
+          {navigation.filter((item) => !item.permission || can(item.permission)).map((item) => (
             <button
               className={item.match.some((prefix) => location.pathname.startsWith(prefix)) ? "active" : ""}
               key={item.label}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "../components/AppLayout.jsx";
 import Dialog from "../components/Dialog.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useData } from "../context/DataContext.jsx";
 import "./Equipment.css";
 
@@ -67,6 +68,7 @@ function buildRecord(form, existing) {
 
 export default function Equipment() {
   const navigate = useNavigate();
+  const { can } = useAuth();
   const { equipment, loading, createEquipment, updateEquipment, deleteEquipment } = useData();
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -108,9 +110,9 @@ export default function Equipment() {
           <h1>Equipment Management</h1>
           <p>Manage every monitored device — add, rename, or retire equipment as the plant changes.</p>
         </div>
-        <button className="add-equipment-button" type="button" onClick={openCreate}>
+        {can("manage_equipment") && <button className="add-equipment-button" type="button" onClick={openCreate}>
           + Add Equipment
-        </button>
+        </button>}
       </header>
 
       {loading ? (
@@ -137,7 +139,7 @@ export default function Equipment() {
                   {item.metric}: <b>{item.value}</b> <small>{item.unit}</small>
                 </span>
               </button>
-              <div className="manage-card-actions">
+              {can("manage_equipment") && <div className="manage-card-actions">
                 <button type="button" onClick={() => openEdit(item)} aria-label={`Edit ${item.name}`}>
                   ✎ Edit
                 </button>
@@ -149,7 +151,7 @@ export default function Equipment() {
                 >
                   🗑 Delete
                 </button>
-              </div>
+              </div>}
             </article>
           ))}
         </section>

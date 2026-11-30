@@ -36,8 +36,8 @@ function defaultTimestamp() {
 }
 
 export default function Alarms() {
-  const { user } = useAuth();
   const { alarms, equipment, createAlarm, updateAlarm, deleteAlarm } = useData();
+  const { user, can } = useAuth();
   const [activeFilter, setActiveFilter] = useState("All");
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState(null);
@@ -108,9 +108,11 @@ export default function Alarms() {
             </button>
           ))}
         </div>
+        {can("manage_alarms") && (
         <button className="add-alarm-button" type="button" onClick={openCreate}>
           + New Alarm
         </button>
+        )}
       </header>
 
       <section className="alarms-table-card">
@@ -159,7 +161,7 @@ export default function Alarms() {
                 </td>
                 <td>
                   <div className="alarm-action-cell">
-                    <button
+                    {can("acknowledge_alarm") && <button
                       type="button"
                       className={`ack-button ${alarm.acknowledged ? "is-done" : ""}`}
                       onClick={() => acknowledge(alarm)}
@@ -167,15 +169,15 @@ export default function Alarms() {
                       aria-label={alarm.acknowledged ? "Acknowledged" : "Acknowledge alarm"}
                     >
                       ✓
-                    </button>
-                    <button
+                    </button>}
+                    {can("manage_alarms") && <button
                       type="button"
                       className="ack-button danger"
                       onClick={() => handleDelete(alarm)}
                       aria-label={`Delete alarm ${alarm.id}`}
                     >
                       🗑
-                    </button>
+                    </button>}
                   </div>
                 </td>
               </tr>
