@@ -58,7 +58,7 @@ export default function App() {
       <Route
         path="/functional-test"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute permission="functional_test">
             <FunctionalTest />
           </ProtectedRoute>
         }
@@ -66,7 +66,7 @@ export default function App() {
       <Route
         path="/device-link"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute permission="device_link">
             <DeviceLink />
           </ProtectedRoute>
         }

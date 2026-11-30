@@ -149,3 +149,21 @@ function nextAlarmId(alarms) {
   }, 1000);
   return `AL-${max + 1}`;
 }
+
+/**
+ * How long each duration rule has been held so far, for the Functional Test countdown.
+ * `elapsedS` counts from the first reading that met the condition; `active` means the rule
+ * has already reached its required duration and counts toward the status.
+ */
+export function durationProgress(pumpId = "P-101") {
+  const memory = liveFor(pumpId);
+  const now = memory.lastSeenMs;
+  const since = memory.durationState?.since ?? {};
+  const out = {};
+  for (const [rule, need] of Object.entries({ "R-01": 3, "R-02": 2 })) {
+    const start = since[rule];
+    const elapsedS = start === undefined || now === null ? 0 : Math.max(0, (now - start) / 1000);
+    out[rule] = { requiredS: need, elapsedS: Math.round(elapsedS * 10) / 10, active: (memory.activeRules ?? []).includes(rule) };
+  }
+  return out;
+}

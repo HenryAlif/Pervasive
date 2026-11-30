@@ -12,7 +12,7 @@ const navigation = [
   { label: "Alarms", icon: "314a5.svg", path: "/alarms", match: ["/alarms"] },
   { label: "Trends", icon: "32ed4.svg", path: "/trends", match: ["/trends"] },
   { label: "Functional Test", icon: "bccf7.svg", path: "/functional-test", match: ["/functional-test"], permission: "functional_test" },
-  { label: "Device Link", icon: "bccf7.svg", path: "/device-link", match: ["/device-link"], permission: "device_link" },
+  { label: "Device Link", icon: "db1d7.svg", path: "/device-link", match: ["/device-link"], permission: "device_link" },
   { label: "Settings", icon: "5d4e2.svg", path: "/settings", match: ["/settings"] },
 ];
 

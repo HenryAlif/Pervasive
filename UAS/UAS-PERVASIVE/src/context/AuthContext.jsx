@@ -16,6 +16,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => (session.get() ? readStoredUser() : null));
   // Permissions as the server reports them for the signed-in account (never computed in the browser).
   const [grants, setGrants] = useState(() => new Set());
+  // True until the stored session has been confirmed with the server. Route guards wait for it,
+  // otherwise a reload would look like "no permissions" and bounce the user to the dashboard.
+  const [ready, setReady] = useState(() => !session.get());
 
   function signOutLocally() {
     setGrants(new Set());
@@ -33,7 +36,7 @@ export function AuthProvider({ children }) {
         const { permissions, ...display } = fresh;
         setUser(display);
         setGrants(new Set(permissions ?? []));
-      }).catch(() => signOutLocally());
+      }).catch(() => signOutLocally()).finally(() => setReady(true));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -55,7 +58,7 @@ export function AuthProvider({ children }) {
   }
 
   const can = (permission) => grants.has(permission);
-  return <AuthContext.Provider value={{ user, login, logout, can }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, login, logout, can, ready }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

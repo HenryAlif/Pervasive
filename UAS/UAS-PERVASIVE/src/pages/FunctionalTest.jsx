@@ -26,8 +26,21 @@ export default function FunctionalTest() {
   const [log, setLog] = useState([]);
   const [error, setError] = useState("");
   const currentRef = useRef(null);
+  const [durations, setDurations] = useState(null);
 
   const spec = PARAMS[key];
+
+  // Duration counters come from the server (the engine owns the timing), polled while visible.
+  useEffect(() => {
+    let alive = true;
+    const read = () => {
+      if (document.hidden) return;
+      api.functionalTestState().then((s) => { if (alive) setDurations(s.durations); }).catch(() => {});
+    };
+    read();
+    const timer = setInterval(read, 1000);
+    return () => { alive = false; clearInterval(timer); };
+  }, []);
 
   // Start from the stored reading only when the chosen parameter changes. Depending on
   // `pump` here would reset the run after every step, because each step refreshes data.
@@ -140,6 +153,26 @@ export default function FunctionalTest() {
           </div>
         </div>
 
+        {durations && key === "temperature" && (
+          <div className="ft-durations" aria-label="Duration counters">
+            {[["R-01", "Warning > 55 °C"], ["R-02", "Critical > 70 °C"]].map(([rule, label]) => {
+              const d = durations[rule];
+              const pct = Math.min(100, (d.elapsedS / d.requiredS) * 100);
+              return (
+                <div key={rule} className="ft-duration">
+                  <span className="ft-label">{rule} · {label}</span>
+                  <div className="ft-bar" role="progressbar" aria-valuemin={0} aria-valuemax={d.requiredS} aria-valuenow={Math.min(d.elapsedS, d.requiredS)}>
+                    <div style={{ width: `${pct}%` }} />
+                  </div>
+                  <small>
+                    {d.active ? "counts toward status" : `${d.elapsedS.toFixed(1)} s of ${d.requiredS} s`}
+                  </small>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         <div className="ft-actions">
           <button type="button" onClick={() => setRunning(true)} disabled={running || !valid || current === null}>
             Start
@@ -154,6 +187,17 @@ export default function FunctionalTest() {
 
         {!valid && <p className="ft-error">Target must be within {spec.min}–{spec.max} {spec.unit}, and the step must be above 0.</p>}
         {error && <p className="ft-error">{error}</p>}
+
+        <details className="ft-howto">
+          <summary>Cara kerja</summary>
+          <ol>
+            <li>Start menaikkan nilai dari nilai tersimpan menuju target, satu langkah per detik, dan setiap langkah dikirim ke server.</li>
+            <li>Server menilai setiap pembacaan dengan aturan yang sama dengan sensor sungguhan (R-01..R-05).</li>
+            <li>R-01 (suhu &gt; 55 °C) harus bertahan minimal 3 detik sebelum dihitung; R-02 (suhu &gt; 70 °C) minimal 2 detik.</li>
+            <li>Pembacaan yang kembali normal mengulang penghitung dari nol.</li>
+            <li>Alarm dibuat sekali per aturan; bila alarm belum diakui, tidak dibuat lagi (anti-banjir).</li>
+          </ol>
+        </details>
 
         <div className="ft-log" aria-label="Test log">
           {log.length === 0 ? <p>No steps yet.</p> : log.map((line, i) => <div key={i}>{line}</div>)}

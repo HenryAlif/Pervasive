@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { store } from "./db.js";
 import { hashPassword, verifyPassword, signToken, verifyToken, loginAllowed, recordFailure, recordSuccess } from "./auth.js";
-import { ingest, checkConnectivity } from "./engine.js";
+import { ingest, checkConnectivity, durationProgress } from "./engine.js";
 import {
   restoreDeviceLink, deviceLinkState, listPorts, connectSerialPort, disconnectSerialPort,
   setMqtt, setIngest, deviceLog,
@@ -201,6 +201,10 @@ export default function jsonApiPlugin() {
           if (segments[0] === "functional-test") {
             if (!can(role, PERMISSIONS.FUNCTIONAL_TEST)) {
               return send(res, 403, { error: "Functional Test is limited to Management and Engineer accounts." });
+            }
+
+            if (req.method === "GET" && segments[1] === "state") {
+              return send(res, 200, { durations: durationProgress("P-101") });
             }
 
             if (req.method === "POST" && segments[1] === "step") {

@@ -58,6 +58,7 @@ export const api = {
   updateSettings: (patch) => request("PATCH", "/settings", patch),
   functionalTestStep: (key, value) => request("POST", "/functional-test/step", { key, value }),
   functionalTestReset: () => request("POST", "/functional-test/reset"),
+  functionalTestState: () => request("GET", "/functional-test/state"),
   deviceLinkState: () => request("GET", "/device-link/state"),
   deviceLinkPorts: () => request("GET", "/device-link/ports"),
   deviceLinkLog: (channel) => request("GET", `/device-link/log?channel=${channel}`),
