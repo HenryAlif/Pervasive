@@ -1,12 +1,17 @@
-// Sets one live reading on the pump (P-101) in server/db.json, then prints the derived status.
+// Sets one reading on the pump (P-101) through the same engine the app uses, then prints the status.
 // Usage:  npm run set-reading -- <key> <value>
 //   keys: temperature | vibration_rms | discharge_pressure | motor_current
-// Values set this way are MANUAL. They are not sensor readings.
+//
+// The reading goes through `ingest` (server/engine.js), so status, durations, connectivity and
+// alarms are updated exactly as they are for Functional Test and Device Link. A single call is one
+// reading: R-01 and R-02 need the condition to hold for 3 s and 2 s, so one call alone cannot raise
+// them. Run it repeatedly (with a timestamp that moves forward) to see a duration rule fire.
+//
 // Set DB_PATH to point at a copy when testing, so the real file is not touched.
-import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { evaluatePump } from "../src/utils/evaluate.js";
+import { createStore } from "../server/db.js";
+import { ingest } from "../server/engine.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DB = process.env.DB_PATH || path.join(HERE, "..", "server", "db.json");
@@ -17,7 +22,6 @@ const KEYS = {
   discharge_pressure: { unit: "bar", min: 0, max: 20 },
   motor_current: { unit: "A", min: 0, max: 50 },
 };
-const DISPLAY_KEY = "temperature"; // the card's headline value
 
 function fail(msg) {
   console.error("set-reading: " + msg);
@@ -33,24 +37,15 @@ if (!Number.isFinite(value)) fail(`value "${raw}" is not a number`);
 const { min, max, unit } = KEYS[key];
 if (value < min || value > max) fail(`${key} must be between ${min} and ${max} ${unit}; got ${value}`);
 
-// Read, change, validate the whole result, then write once. A failure leaves the file unchanged.
-const db = JSON.parse(fs.readFileSync(DB, "utf8"));
-const pump = db.equipment.find((e) => e.id === PUMP_ID);
-if (!pump) fail(`${PUMP_ID} not found in ${DB}`);
-
-const metric = pump.detail.metrics.find((m) => m.key === key);
-if (!metric) fail(`${PUMP_ID} has no metric "${key}"`);
-
-const shown = String(value);
-metric.value = shown;
-if (key === DISPLAY_KEY) {
-  pump.value = shown;
-  if (Array.isArray(pump.sparkline)) pump.sparkline = [...pump.sparkline, value].slice(-12);
+const store = createStore(DB);
+let result;
+try {
+  result = store.update((db) => ingest(db, { key, value, timestampMs: Date.now() }, new Date().toISOString()));
+} catch (err) {
+  fail(`could not update ${DB}: ${err.message}`);
 }
+if (result.error) fail(result.error);
 
-const derived = evaluatePump(pump);
-const triggered = derived.results.filter((r) => r.rule).map((r) => `${r.rule} ${r.level}`);
-
-fs.writeFileSync(DB, JSON.stringify(db, null, 2) + "\n");
-console.log(`${PUMP_ID}: ${key} = ${shown} ${unit} (manual)`);
-console.log(`${PUMP_ID} -> ${derived.status}${triggered.length ? " (" + triggered.join(", ") + ")" : ""}`);
+const triggered = result.activeRules.length ? ` (${result.activeRules.join(", ")})` : "";
+console.log(`${PUMP_ID}: ${key} = ${value} ${unit}`);
+console.log(`${PUMP_ID} -> ${result.status}${triggered}, alarms created: ${result.alarmsCreated}`);
